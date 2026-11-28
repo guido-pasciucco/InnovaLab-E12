@@ -30,7 +30,8 @@ export default function AlertasPage() {
     try {
       setShowSpinner(true)
       const res = await getAlertas(getTokken())
-      setData(res ?? [])
+      const lista = Array.isArray(res.data) ? res.data : (res.data?.data || []); 
+      setData(lista)
       console.log('Data alertas: ' + res.data)
     } catch (error) {
       console.error('Error al cargar las alertas:', error)
