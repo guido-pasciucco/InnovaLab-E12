@@ -4,113 +4,163 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Alerta;
+use App\Models\Espacio;
+use App\Models\Equipamiento;
+use App\Http\Resources\AlertaResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 
 class AlertaController extends Controller
 {
     /**
      * GET /api/v1/alertas
-     * Permite listar alertas, opcionalmente filtrando por estado (ej: ?estado=activa)
+     * Devuelve las alertas formateadas y listas para mostrar en la UI de React.
      */
-    public function index(Request $request): JsonResponse
+    public function index(Request ): AnonymousResourceCollection
     {
-        $query = Alerta::query()->with(['espacio', 'equipamiento']);
+         = Alerta::query();
 
-        if ($request->has('estado')) {
-            $query->where('estado', $request->query('estado'));
+        if (->has('estado') && !empty(->query('estado'))) {
+            ->where('estado', ->query('estado'));
         }
 
-        $alertas = $query->orderBy('created_at', 'desc')->get();
+        if (->has('tipo') && !empty(->query('tipo'))) {
+            ->where('tipo', ->query('tipo'));
+        }
 
-        return response()->json($alertas);
+        if (->has('search') && !empty(->query('search'))) {
+             = ->query('search');
+            ->where('mensaje', 'like', "%{}%");
+        }
+
+         = ->latest()->get();
+
+        // Fallback: Si no hay alertas en la tabla 'alerta' pero existen conflictos no resueltos
+        if (->isEmpty() && DB::schema()->hasTable('conflicto')) {
+             = DB::table('conflicto')
+                ->where('resuelto', false)
+                ->latest()
+                ->get();
+
+             = ->map(function () {
+                 = new Alerta();
+                ->id = ->id;
+                ->tipo = ->tipo ?? 'conflicto_reserva';
+                ->referencia_tipo = ->espacio_id ? 'espacio' : (->equipamiento_id ? 'equipamiento' : 'reserva');
+                ->referencia_id = ->espacio_id ?? ->equipamiento_id ?? ->reserva_espacio_id ?? 0;
+                ->espacio_id = ->espacio_id ?? null;
+                ->equipamiento_id = ->equipamiento_id ?? null;
+                ->mensaje = ->descripcion ?? 'Conflicto detectado en el sistema';
+                ->estado = 'activa';
+                ->created_at = ->created_at ?? ->fecha_detectado ?? now();
+                return ;
+            });
+        }
+
+        return AlertaResource::collection();
     }
 
     /**
      * POST /api/v1/alertas
-     * Permite crear una nueva alerta manualmente
      */
-    public function store(Request $request): JsonResponse
+    public function store(Request ): JsonResponse
     {
-        $validated = $request->validate([
+         = ->validate([
             'tipo'            => 'required|string|max:100',
-            'mensaje'         => 'required|string',
+            'mensaje'         => 'required|string|max:500',
+            'referencia_tipo' => 'nullable|string|in:espacio,equipamiento,conflicto,reserva',
+            'referencia_id'   => 'nullable|integer',
             'espacio_id'      => 'nullable|exists:espacios,id',
             'equipamiento_id' => 'nullable|exists:equipamiento,id',
-            'estado'          => 'sometimes|in:activa,resuelta,ignorada',
+            'estado'          => 'sometimes|in:activa,pendiente,resuelta',
         ]);
 
-        $alerta = Alerta::create([
-            'tipo'            => $validated['tipo'],
-            'mensaje'         => $validated['mensaje'],
-            'espacio_id'      => $validated['espacio_id'] ?? null,
-            'equipamiento_id' => $validated['equipamiento_id'] ?? null,
-            'estado'          => $validated['estado'] ?? 'activa',
+         = Alerta::create([
+            'tipo'            => ['tipo'],
+            'mensaje'         => ['mensaje'],
+            'referencia_tipo' => ['referencia_tipo'] ?? (['espacio_id'] ? 'espacio' : (['equipamiento_id'] ? 'equipamiento' : null)),
+            'referencia_id'   => ['referencia_id'] ?? (['espacio_id'] ?? ['equipamiento_id'] ?? null),
+            'espacio_id'      => ['espacio_id'] ?? null,
+            'equipamiento_id' => ['equipamiento_id'] ?? null,
+            'estado'          => ['estado'] ?? 'activa',
+            'fecha'           => now(),
         ]);
 
         return response()->json([
             'message' => 'Alerta creada correctamente',
-            'alerta'  => $alerta->load(['espacio', 'equipamiento']),
+            'data'    => new AlertaResource(),
         ], 201);
     }
 
     /**
-     * PUT/PATCH /api/v1/alertas/{alerta}
-     * Actualiza la alerta y aplica el camino inverso si pasa a 'resuelta'
+     * GET /api/v1/alertas/{id}
      */
-    public function update(Request $request, Alerta $alerta): JsonResponse
+    public function show(): JsonResponse
     {
-        $validated = $request->validate([
-            'estado' => 'required|string|in:activa,resuelta,ignorada',
+         = Alerta::findOrFail();
+        return response()->json([
+            'data' => new AlertaResource()
+        ]);
+    }
+
+    /**
+     * PUT/PATCH /api/v1/alertas/{alerta}
+     */
+    public function update(Request , ): JsonResponse
+    {
+         = Alerta::findOrFail();
+
+         = ->validate([
+            'estado'  => 'required|string|in:activa,pendiente,resuelta,leida',
+            'mensaje' => 'sometimes|string',
         ]);
 
-        $alerta->update([
-            'estado'     => $validated['estado'],
-            'updated_at' => now(),
-        ]);
+        ->update();
 
-        // Camino inverso: Si pasa a 'resuelta', liberar el recurso
-        if ($validated['estado'] === 'resuelta') {
-            if ($alerta->espacio_id) {
-                $alerta->espacio()->update(['estado' => 'disponible']);
+        if (['estado'] === 'resuelta') {
+            ->fecha_resolucion = now();
+            ->save();
+
+            // Liberar recursos asociados al resolver la alerta
+            if (->espacio_id) {
+                Espacio::where('id', ->espacio_id)->update(['estado' => 'disponible']);
+            } elseif (->referencia_tipo === 'espacio' && ->referencia_id) {
+                Espacio::where('id', ->referencia_id)->update(['estado' => 'disponible']);
             }
-            if ($alerta->equipamiento_id) {
-                $alerta->equipamiento()->update(['estado' => 'disponible']);
+
+            if (->equipamiento_id) {
+                Equipamiento::where('id', ->equipamiento_id)->update(['estado' => 'disponible']);
+            } elseif (->referencia_tipo === 'equipamiento' && ->referencia_id) {
+                Equipamiento::where('id', ->referencia_id)->update(['estado' => 'disponible']);
             }
         }
 
         return response()->json([
             'message' => 'Estado de alerta actualizado correctamente',
-            'alerta'  => $alerta->fresh(['espacio', 'equipamiento']),
+            'data'    => new AlertaResource(),
         ]);
     }
 
     /**
      * PUT /api/v1/alertas/{id}/resolver
-     * Marca la alerta como 'resuelta' y libera automáticamente el espacio o equipamiento
      */
-    public function resolver($id): JsonResponse
+    public function resolver(): JsonResponse
     {
-        $alerta = Alerta::findOrFail($id);
+        return ->update(new Request(['estado' => 'resuelta']), );
+    }
 
-        // 1. Marcar alerta como resuelta
-        $alerta->update([
-            'estado'     => 'resuelta',
-            'updated_at' => now(),
-        ]);
-
-        // 2. Camino inverso: Marcar el espacio o equipamiento como 'disponible'
-        if ($alerta->espacio_id) {
-            $alerta->espacio()->update(['estado' => 'disponible']);
-        }
-
-        if ($alerta->equipamiento_id) {
-            $alerta->equipamiento()->update(['estado' => 'disponible']);
-        }
+    /**
+     * DELETE /api/v1/alertas/{id}
+     */
+    public function destroy(): JsonResponse
+    {
+         = Alerta::findOrFail();
+        ->delete();
 
         return response()->json([
-            'message' => 'Alerta resuelta y recurso marcado como disponible automáticamente',
-            'alerta'  => $alerta->fresh(['espacio', 'equipamiento']),
+            'message' => 'Alerta eliminada correctamente'
         ]);
     }
 }
