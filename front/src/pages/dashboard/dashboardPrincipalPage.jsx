@@ -81,6 +81,7 @@ export default function DashboardPrincipalPage() {
       const data = await getDashboardApi(getTokken())
 
       console.log('data en dashboard cargada: ', data.data)
+      console.log('data get dashboard general: '+ data)
       setDataApi(data.data)
     } catch (error) {
       console.error('Error al cargar dashboard:', error)
@@ -218,7 +219,7 @@ export default function DashboardPrincipalPage() {
                   <div className="text-center mt-3">
                     <Spinner />
                   </div>
-                ) : (dataApi?.ocupacion_por_espacio ?? []).length > 0 ? (
+                ) : (dataApi?.ocupacion_espacios ?? []).length > 0 ? (
                   dataApi.ocupacion_por_espacio.map((espacio) => (
                     <div key={espacio.id} className="mt-3 mb-4">
                       <div className="d-flex justify-content-between gap-2 mb-2">
