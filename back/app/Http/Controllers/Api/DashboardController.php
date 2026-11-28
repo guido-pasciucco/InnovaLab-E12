@@ -15,12 +15,12 @@ class DashboardController extends Controller
 {
     /**
      * GET /api/v1/dashboard/resumen
-     * Devuelve el payload completo consolidado para el Dashboard del Frontend:
+     * Devuelve el payload completo consolidado con ALIASES para compatibilidad total con Frontend:
      * - kpis
-     * - alertas_recientes
-     * - actividades_hoy
-     * - ocupacion_espacios
-     * - recursos_mayor_demanda
+     * - alertas_recientes / alertas
+     * - actividades_hoy / actividades
+     * - ocupacion_espacios / espacios_mas_utilizados / ocupacion_por_espacio
+     * - recursos_mayor_demanda / equipos_mas_demandados
      */
     public function resumen(Request $request): \Illuminate\Http\JsonResponse
     {
@@ -29,43 +29,38 @@ class DashboardController extends Controller
         $finSemana = Carbon::now()->endOfWeek();
 
         // 1. KPIs principales
-        $alertasActivas = Alerta::whereIn('estado', ['activa', 'pendiente'])->count();
-        $conflictosPendientes = DB::table('conflicto')->where('resuelto', false)->count();
+        $alertasActivas = 0;
+        $conflictosPendientes = 0;
+        try {
+            $alertasActivas = Alerta::whereIn('estado', ['activa', 'pendiente'])->count();
+            $conflictosPendientes = DB::table('conflicto')->where('resuelto', false)->count();
+        } catch (\Throwable $e) {
+            // Fallback si la tabla no existe o falla
+        }
 
         $alertasConsolidadas = $alertasActivas > 0 ? $alertasActivas : $conflictosPendientes;
-
-        try {
-            $reservasHoy = Reserva::whereDate('fecha_hora_inicio', $hoy)->where('estado', 'confirmada')->count();
-            $reservasSemana = Reserva::whereBetween('fecha_hora_inicio', [$inicioSemana, $finSemana])->where('estado', 'confirmada')->count();
-        } catch (\Throwable $e) {
-            $reservasHoy = DB::table('actividades')->whereDate('fecha', $hoy)->count();
-            $reservasSemana = DB::table('actividades')->whereBetween('fecha', [$inicioSemana->toDateString(), $finSemana->toDateString()])->count();
-        }
 
         $kpis = [
             'total_espacios'            => Espacio::count(),
             'espacios_operativos'       => Espacio::whereIn('estado', ['disponible', 'operativo'])->count(),
             'espacios_mantenimiento'    => Espacio::where('estado', 'mantenimiento')->count(),
-            'reservas_hoy'              => $reservasHoy,
-            'reservas_semana'           => $reservasSemana,
+            'reservas_hoy'              => Reserva::whereDate('fecha_hora_inicio', $hoy)->where('estado', 'confirmada')->count(),
+            'reservas_semana'           => Reserva::whereBetween('fecha_hora_inicio', [$inicioSemana, $finSemana])->where('estado', 'confirmada')->count(),
             'alertas_activas'           => $alertasConsolidadas,
             'conflictos_pendientes'     => $conflictosPendientes,
             'equipos_fuera_de_servicio' => Equipamiento::whereIn('estado', ['mantenimiento', 'fuera_de_servicio'])->count(),
         ];
 
         // 2. Alertas Recientes
+        $alertasRecientes = collect();
         try {
             $alertasRecientes = Alerta::with(['espacio', 'equipamiento'])
                 ->whereIn('estado', ['activa', 'pendiente'])
                 ->orderBy('created_at', 'desc')
                 ->take(10)
                 ->get();
-        } catch (\Throwable $e) {
-            $alertasRecientes = collect([]);
-        }
 
-        if ($alertasRecientes->isEmpty() && $conflictosPendientes > 0) {
-            try {
+            if ($alertasRecientes->isEmpty() && $conflictosPendientes > 0) {
                 $conflictos = DB::table('conflicto')
                     ->where('resuelto', false)
                     ->orderBy('created_at', 'desc')
@@ -83,39 +78,37 @@ class DashboardController extends Controller
                         'equipamiento' => $c->equipamiento_id ? Equipamiento::find($c->equipamiento_id) : null,
                     ];
                 });
-            } catch (\Throwable $e) {
-                $alertasRecientes = collect([]);
             }
+        } catch (\Throwable $e) {
+            $alertasRecientes = collect();
         }
 
         // 3. Actividades de Hoy
+        $actividadesHoy = collect();
         try {
             $actividadesHoy = DB::table('actividades')
                 ->whereDate('fecha', $hoy)
                 ->orderBy('hora_inicio', 'asc')
                 ->get();
         } catch (\Throwable $e) {
-            $actividadesHoy = collect([]);
+            $actividadesHoy = collect();
         }
 
         // 4. Ocupación por Espacios
+        $ocupacionEspacios = collect();
         try {
             $espacios = Espacio::all();
             $ocupacionEspacios = $espacios->map(function ($espacio) use ($hoy) {
-                $horasReservadas = 0;
-                try {
-                    $reservas = Reserva::where('espacio_id', $espacio->id)
-                        ->whereDate('fecha_hora_inicio', $hoy)
-                        ->where('estado', 'confirmada')
-                        ->get();
+                $reservas = Reserva::where('espacio_id', $espacio->id)
+                    ->whereDate('fecha_hora_inicio', $hoy)
+                    ->where('estado', 'confirmada')
+                    ->get();
 
-                    foreach ($reservas as $r) {
-                        $inicio = Carbon::parse($r->fecha_hora_inicio);
-                        $fin = Carbon::parse($r->fecha_hora_fin);
-                        $horasReservadas += $fin->diffInHours($inicio);
-                    }
-                } catch (\Throwable $e) {
-                    $horasReservadas = 0;
+                $horasReservadas = 0;
+                foreach ($reservas as $r) {
+                    $inicio = Carbon::parse($r->fecha_hora_inicio);
+                    $fin = Carbon::parse($r->fecha_hora_fin);
+                    $horasReservadas += $fin->diffInHours($inicio);
                 }
 
                 $porcentaje = $horasReservadas > 0 ? min(100, round(($horasReservadas / 8) * 100, 1)) : 0;
@@ -124,16 +117,18 @@ class DashboardController extends Controller
                     'espacio_id'           => $espacio->id,
                     'nombre'               => $espacio->nombre,
                     'tipo'                 => $espacio->tipo,
-                    'total_reservas'       => $horasReservadas > 0 ? 1 : 0,
+                    'total_reservas'       => $reservas->count(),
                     'horas_reservadas'     => $horasReservadas,
                     'porcentaje_ocupacion' => $porcentaje,
                 ];
             })->sortByDesc('horas_reservadas')->values();
         } catch (\Throwable $e) {
-            $ocupacionEspacios = collect([]);
+            $ocupacionEspacios = collect();
         }
 
-        // 5. Recursos con Mayor Demanda
+        // 5. Recursos con Mayor Demanda / Equipos Más Demandados
+        $recursosMayorDemanda = collect();
+        $critico = collect();
         try {
             $recursosMayorDemanda = DB::table('equipamiento')
                 ->leftJoin('equipamiento_reserva', 'equipamiento.id', '=', 'equipamiento_reserva.equipamiento_id')
@@ -143,29 +138,31 @@ class DashboardController extends Controller
                     'equipamiento.categoria',
                     'equipamiento.tipo_movilidad',
                     'equipamiento.estado',
-                    DB::raw('COUNT(equipamiento_reserva.id) as total_reservas')
+                    DB::raw('COUNT(equipamiento_reserva.reserva_id) as total_reservas')
                 )
                 ->groupBy('equipamiento.id', 'equipamiento.nombre', 'equipamiento.categoria', 'equipamiento.tipo_movilidad', 'equipamiento.estado')
                 ->orderBy('total_reservas', 'desc')
                 ->take(5)
                 ->get();
+
+            $critico = Equipamiento::whereIn('estado', ['mantenimiento', 'fuera_de_servicio'])
+                ->get(['id', 'nombre', 'categoria', 'estado', 'updated_at']);
         } catch (\Throwable $e) {
-            try {
-                $recursosMayorDemanda = DB::table('equipamiento')
-                    ->select('id', 'nombre', 'categoria', 'tipo_movilidad', 'estado', DB::raw('0 as total_reservas'))
-                    ->take(5)
-                    ->get();
-            } catch (\Throwable $e2) {
-                $recursosMayorDemanda = collect([]);
-            }
+            $recursosMayorDemanda = collect();
         }
 
         return response()->json([
-            'kpis'                   => $kpis,
-            'alertas_recientes'      => $alertasRecientes,
-            'actividades_hoy'        => $actividadesHoy,
-            'ocupacion_espacios'     => $ocupacionEspacios,
-            'recursos_mayor_demanda' => $recursosMayorDemanda,
+            'kpis'                               => $kpis,
+            'alertas_recientes'                  => $alertasRecientes,
+            'alertas'                            => $alertasRecientes,
+            'actividades_hoy'                    => $actividadesHoy,
+            'actividades'                        => $actividadesHoy,
+            'ocupacion_espacios'                 => $ocupacionEspacios,
+            'espacios_mas_utilizados'            => $ocupacionEspacios,
+            'ocupacion_por_espacio'              => $ocupacionEspacios,
+            'recursos_mayor_demanda'             => $recursosMayorDemanda,
+            'equipos_mas_demandados'             => $recursosMayorDemanda,
+            'equipamiento_critico_mantenimiento' => $critico,
         ]);
     }
 
@@ -221,7 +218,7 @@ class DashboardController extends Controller
                 'equipamiento.categoria',
                 'equipamiento.tipo_movilidad',
                 'equipamiento.estado',
-                DB::raw('COUNT(equipamiento_reserva.id) as total_reservas')
+                DB::raw('COUNT(equipamiento_reserva.reserva_id) as total_reservas')
             )
             ->groupBy('equipamiento.id', 'equipamiento.nombre', 'equipamiento.categoria', 'equipamiento.tipo_movilidad', 'equipamiento.estado')
             ->orderBy('total_reservas', 'desc')
