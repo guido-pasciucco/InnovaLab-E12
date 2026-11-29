@@ -77,7 +77,7 @@ export default function Calendario({ eventos, onRefrescarEventos }) {
 
     return {
       id: String(ev.id),
-      title: `${nombresDeEventos[index]} - ${nombresDeSalas[index]}`,
+      title: nombresDeEventos[index],
       start: ev.fecha_hora_inicio,
       end: ev.fecha_hora_fin,
       backgroundColor: colores.backgroundColor,
@@ -85,9 +85,25 @@ export default function Calendario({ eventos, onRefrescarEventos }) {
       textColor: colores.textColor,
       extendedProps: {
         reserva: ev,
+        sala: nombresDeSalas[index],
       },
     };
   });
+
+  const renderEventContent = (eventInfo) => {
+    const { sala } = eventInfo.event.extendedProps;
+    const tituloCompleto = `${eventInfo.timeText} | ${eventInfo.event.title} (${sala})`;
+
+    return (
+      <div className="fc-custom-card" title={tituloCompleto}>
+        <div className="fc-custom-time">{eventInfo.timeText}</div>
+        <div className="fc-custom-title">{eventInfo.event.title}</div>
+        <div className="fc-custom-sala">{sala}</div>
+      </div>
+    );
+  };
+
+
   const handleEventClick = (info) => {
     const reserva =
       info.event.extendedProps.reserva ||
@@ -113,14 +129,21 @@ export default function Calendario({ eventos, onRefrescarEventos }) {
         key={calendarKey}
         plugins={[timeGridPlugin, interactionPlugin]}
         initialView="timeGridWeek"
+        headerToolbar={{
+          left: 'prev,next today',
+          center: 'title',
+          right: 'timeGridDay,timeGridWeek',
+        }}
         locale={esLocale}
         firstDay={1}
         allDaySlot={false}
         slotMinTime="09:00:00"
         slotMaxTime="21:00:00"
         slotDuration="00:30:00"
+        slotEventOverlap={false}
         height="auto"
         events={eventosFormatados}
+        eventContent={renderEventContent}
         selectable={true}
         eventClick={handleEventClick}
         dateClick={(info) => {
