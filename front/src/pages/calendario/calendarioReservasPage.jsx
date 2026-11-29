@@ -129,17 +129,6 @@ export default function CalendarioReservasPage() {
           </p>
         </div>
         <div className="d-flex flex-row gap-2">
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={() => {
-              setEspacioSeleccionado('');
-              setRecursoSeleccionado('');
-              setActividadSeleccionada('');
-            }}
-          >
-            Hoy
-          </button>
           <Link to="/dashboard/nueva-reserva" className="btn btn-primary">
             <PlusCircle className="mb-1 me-1" />
             Nueva reserva / Actividad

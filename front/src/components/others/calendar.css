@@ -63,3 +63,18 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+.calendario-wrapper .fc-today-button {
+  background-color: var(--fc-today-bg-color, rgba(255, 243, 205, 0.85)) !important;
+  border-color: #e6d399 !important;
+  color: #212529 !important;
+  font-weight: 500;
+  opacity: 1 !important;
+}
+
+.calendario-wrapper .fc-today-button:hover:not(:disabled),
+.calendario-wrapper .fc-today-button:focus:not(:disabled) {
+  background-color: #ffe8a1 !important;
+  border-color: #d9c27a !important;
+  color: #212529 !important;
+}
