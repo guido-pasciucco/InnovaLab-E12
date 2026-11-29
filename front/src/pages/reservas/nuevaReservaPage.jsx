@@ -165,7 +165,7 @@ export default function NuevaReservaPage() {
             await postReserva(getTokken(), datosParaEnviar);
 
             setActiveStep(steps.length);
-            toast.success("¡Reserva guardada con éxito!");
+            // toast.success("¡Reserva guardada con éxito!");
         } catch (err) {
             console.error("Error detallado del servidor:", err);
 
