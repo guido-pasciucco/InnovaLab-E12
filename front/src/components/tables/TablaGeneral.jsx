@@ -1,9 +1,7 @@
-
-import { Table, Button, Spinner } from 'react-bootstrap'
-import { FaEdit, FaTrash, FaCheckCircle } from 'react-icons/fa'
-import SelectedBadge from '../badges/SelectedBadge'
-import { useState } from 'react'
-
+import { Table, Button, Spinner } from "react-bootstrap";
+import { FaEdit, FaTrash, FaCheckCircle } from "react-icons/fa";
+import SelectedBadge from "../badges/SelectedBadge";
+import { useState } from "react";
 
 function TablaGeneral({
   datos = [],
@@ -12,54 +10,54 @@ function TablaGeneral({
   onEliminar,
   onResolver,
 }) {
-  const [resolviendoId, setResolviendoId] = useState(null)
+  const [resolviendoId, setResolviendoId] = useState(null);
 
   if (showSpinner) {
     return (
       <div className="d-flex justify-content-center p-4">
         <Spinner animation="border" />
       </div>
-    )
+    );
   }
 
   if (!datos.length) {
-    return <p className="text-muted text-center">No hay registros.</p>
+    return <p className="text-muted text-center">No hay registros.</p>;
   }
 
-  const columnas = Object.keys(datos[0])
-  const mostrarAcciones = onEditar || onEliminar || onResolver
+  const columnas = Object.keys(datos[0]);
+  const mostrarAcciones = onEditar || onEliminar || onResolver;
 
   const formatearFecha = (valor) => {
-    const fecha = new Date(valor)
+    if (!valor) return valor;
 
-    if (isNaN(fecha.getTime())) return valor
+    const fecha = String(valor).match(
+      /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/,
+    );
 
-    return fecha.toLocaleString('es-AR', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    })
-  }
+    if (!fecha) return valor;
+
+    const [, anio, mes, dia, hora, minuto] = fecha;
+
+    return `${dia}/${mes}/${anio} ${hora}:${minuto}`;
+  };
 
   const columnasFecha = [
-    'fecha',
-    'fecha_creacion',
-    'fecha_inicio',
-    'created_at',
-    'updated_at',
-    'deleted_at',
-  ]
+    "fecha",
+    "fecha_creacion",
+    "fecha_inicio",
+    "created_at",
+    "updated_at",
+    "deleted_at",
+  ];
 
   const handleResolver = async (dato) => {
     try {
-      setResolviendoId(dato.id)
-      await onResolver(dato)
+      setResolviendoId(dato.id);
+      await onResolver(dato);
     } finally {
-      setResolviendoId(null)
+      setResolviendoId(null);
     }
-  }
+  };
 
   return (
     <Table responsive hover className="table shadow-sm">
@@ -67,17 +65,15 @@ function TablaGeneral({
         <tr>
           {columnas.map((columna) => (
             <th key={columna}>
-              {columna === 'created_at'
-                ? 'creado_el'
-                : columna === 'updated_at'
-                  ? 'actualizado_el'
+              {columna === "created_at"
+                ? "creado_el"
+                : columna === "updated_at"
+                  ? "actualizado_el"
                   : columna}
             </th>
           ))}
 
-          {mostrarAcciones && (
-            <th className="text-center">Acciones</th>
-          )}
+          {mostrarAcciones && <th className="text-center">Acciones</th>}
         </tr>
       </thead>
 
@@ -86,19 +82,19 @@ function TablaGeneral({
           <tr key={dato.id ?? index}>
             {columnas.map((columna) => (
               <td key={columna}>
-                {columna === 'estado' || columna === 'activo' ? (
+                {columna === "estado" || columna === "activo" ? (
                   <SelectedBadge label={dato[columna]} />
-                ) : typeof dato[columna] === 'object' &&
+                ) : typeof dato[columna] === "object" &&
                   dato[columna] !== null ? (
                   Array.isArray(dato[columna]) ? (
-                    dato[columna].join(' - ')
+                    dato[columna].join(" - ")
                   ) : (
-                    Object.values(dato[columna]).join(' - ')
+                    Object.values(dato[columna]).join(" - ")
                   )
                 ) : columnasFecha.includes(columna) && dato[columna] ? (
                   formatearFecha(dato[columna])
                 ) : (
-                  String(dato[columna] ?? '-')
+                  String(dato[columna] ?? "-")
                 )}
               </td>
             ))}
@@ -106,7 +102,7 @@ function TablaGeneral({
             {mostrarAcciones && (
               <td className="text-center">
                 <div className="d-flex justify-content-center gap-2">
-                  {onResolver && dato.estado?.toLowerCase() !== 'resuelta' && (
+                  {onResolver && dato.estado?.toLowerCase() !== "resuelta" && (
                     <Button
                       variant="outline-success"
                       size="sm"
@@ -150,7 +146,7 @@ function TablaGeneral({
         ))}
       </tbody>
     </Table>
-  )
+  );
 }
 
-export default TablaGeneral
+export default TablaGeneral;

@@ -1,8 +1,7 @@
-
-import { getDashboardApi } from '../../services/apiRoutes'
-import { useContext, useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { AuthContext } from '../../context/AuthContext'
+import { getDashboardApi } from "../../services/apiRoutes";
+import { useContext, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { AuthContext } from "../../context/AuthContext";
 
 import {
   Row,
@@ -11,7 +10,7 @@ import {
   ProgressBar,
   Container,
   Spinner,
-} from 'react-bootstrap'
+} from "react-bootstrap";
 
 import {
   BsBuilding,
@@ -23,10 +22,10 @@ import {
   BsExclamationCircle,
   BsTools,
   BsInbox,
-} from 'react-icons/bs'
+} from "react-icons/bs";
 
-import TablaGeneral from '../../components/tables/TablaGeneral'
-import PageHelmet from '../../helmet/PageHelmet'
+import TablaGeneral from "../../components/tables/TablaGeneral";
+import PageHelmet from "../../helmet/PageHelmet";
 
 // Íconos para cada KPI
 const iconosKpi = {
@@ -38,19 +37,19 @@ const iconosKpi = {
   alertas_activas: BsExclamationTriangle,
   conflictos_pendientes: BsExclamationCircle,
   equipos_fuera_de_servicio: BsTools,
-}
+};
 
 // Rutas de navegación para cada KPI
 const rutasKpi = {
-  total_espacios: '/dashboard/espacios',
-  espacios_operativos: '/dashboard/espacios',
-  espacios_mantenimiento: '/dashboard/espacios',
-  reservas_hoy: '/dashboard/calendario',
-  reservas_semana: '/dashboard/calendario',
-  alertas_activas: '/dashboard/alertas',
-  conflictos_pendientes: '/dashboard/calendario',
-  equipos_fuera_de_servicio: '/dashboard/equipamiento',
-}
+  total_espacios: "/dashboard/espacios",
+  espacios_operativos: "/dashboard/espacios",
+  espacios_mantenimiento: "/dashboard/espacios",
+  reservas_hoy: "/dashboard/calendario",
+  reservas_semana: "/dashboard/calendario",
+  alertas_activas: "/dashboard/alertas",
+  conflictos_pendientes: "/dashboard/calendario",
+  equipos_fuera_de_servicio: "/dashboard/equipamiento",
+};
 
 // Componente para mostrar listados vacíos
 function EmptyState({ message, description }) {
@@ -60,41 +59,39 @@ function EmptyState({ message, description }) {
 
       <h6 className="fw-semibold mb-2">{message}</h6>
 
-      <p className="text-muted small mb-0">
-        {description}
-      </p>
+      <p className="text-muted small mb-0">{description}</p>
     </div>
-  )
+  );
 }
 
 export default function DashboardPrincipalPage() {
-  const [dataApi, setDataApi] = useState(null)
-  const { getTokken } = useContext(AuthContext)
-  const [showSpinner, setShowSpinner] = useState(true)
+  const [dataApi, setDataApi] = useState(null);
+  const { getTokken } = useContext(AuthContext);
+  const [showSpinner, setShowSpinner] = useState(true);
 
-  const navigate = useNavigate()
+  const navigate = useNavigate();
 
   const getData = async () => {
     try {
-      console.log('Ejecutando getData con token', getTokken())
+      console.log("Ejecutando getData con token", getTokken());
 
-      const data = await getDashboardApi(getTokken())
+      const res = await getDashboardApi(getTokken());
+      console.log(res)
 
-      console.log('data en dashboard cargada: ', data.data)
-      console.log('data get dashboard general: '+ data)
-      setDataApi(data.data)
+      console.log("data en dashboard cargada: ", res.data);
+      setDataApi(res.data);
     } catch (error) {
-      console.error('Error al cargar dashboard:', error)
+      console.error("Error al cargar dashboard:", error);
     } finally {
-      setShowSpinner(false)
+      setShowSpinner(false);
     }
-  }
+  };
 
   useEffect(() => {
-    getData()
-  }, [])
+    getData();
+  }, []);
 
-  const cargando = showSpinner
+  const cargando = showSpinner;
 
   return (
     <>
@@ -104,7 +101,6 @@ export default function DashboardPrincipalPage() {
       />
 
       <Container fluid className="px-3">
-
         {/* KPI */}
         <Row className="g-3">
           <Col xs={12}>
@@ -120,8 +116,8 @@ export default function DashboardPrincipalPage() {
                   ) : (
                     Object.entries(dataApi?.kpis ?? {}).map(
                       ([clave, valor]) => {
-                        const Icono = iconosKpi[clave] || BsBuilding
-                        const ruta = rutasKpi[clave]
+                        const Icono = iconosKpi[clave] || BsBuilding;
+                        const ruta = rutasKpi[clave];
 
                         return (
                           <Col key={clave} xs={12} md={6} lg={3}>
@@ -131,18 +127,18 @@ export default function DashboardPrincipalPage() {
                               tabIndex={0}
                               onClick={() => ruta && navigate(ruta)}
                               onKeyDown={(e) => {
-                                if (e.key === 'Enter' && ruta) {
-                                  navigate(ruta)
+                                if (e.key === "Enter" && ruta) {
+                                  navigate(ruta);
                                 }
                               }}
                               style={{
-                                cursor: ruta ? 'pointer' : 'default',
+                                cursor: ruta ? "pointer" : "default",
                               }}
                             >
                               <Card.Body>
                                 <div className="d-flex justify-content-between align-items-center gap-2">
                                   <Card.Title className="text-capitalize mb-0">
-                                    {clave.replaceAll('_', ' ')}
+                                    {clave.replaceAll("_", " ")}
                                   </Card.Title>
 
                                   <Icono
@@ -157,7 +153,7 @@ export default function DashboardPrincipalPage() {
                               </Card.Body>
                             </Card>
                           </Col>
-                        )
+                        );
                       },
                     )
                   )}
@@ -181,11 +177,9 @@ export default function DashboardPrincipalPage() {
                 ) : (dataApi?.recursos_mayor_demanda ?? []).length > 0 ? (
                   <Row className="g-3 mt-1">
                     {dataApi.recursos_mayor_demanda.map((recurso) => (
-                      <Col key={recurso.nombre} xs={12} sm={6}>
+                      <Col key={recurso.id} xs={12} sm={6}>
                         <div className="border rounded p-3 h-100 dashboard-item">
-                          <div className="fw-semibold">
-                            {recurso.nombre}
-                          </div>
+                          <div className="fw-semibold">{recurso.nombre}</div>
 
                           <div className="fs-4 fw-bold text-primary">
                             {recurso.total_reservas}
@@ -193,8 +187,8 @@ export default function DashboardPrincipalPage() {
 
                           <small className="text-muted">
                             {recurso.total_reservas === 1
-                              ? 'reserva'
-                              : 'reservas'}
+                              ? "reserva"
+                              : "reservas"}
                           </small>
                         </div>
                       </Col>
@@ -294,8 +288,7 @@ export default function DashboardPrincipalPage() {
             </Card>
           </Col>
         </Row>
-
       </Container>
     </>
-  )
+  );
 }
