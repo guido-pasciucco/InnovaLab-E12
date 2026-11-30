@@ -259,6 +259,14 @@ export const postActividades = async (token, data) => {
   })
 }
 
+export const deleteActividades = async (token, id) =>{
+  return await api.delete(`${GESTION_DE_ACTIVIDADES}/${id}`, {
+    headers:{
+      Authorization: `Bearer ${token}`
+    }
+  })
+}
+
 //gestion alertas
 const GESTION_ALERTAS_ROUTE = `${API_BASE}/api/v1/alertas`
 

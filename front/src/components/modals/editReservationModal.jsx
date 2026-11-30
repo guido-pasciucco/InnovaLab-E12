@@ -121,8 +121,8 @@ export default function ModalEditarReserva({
     <>
      <MyModal
      mostrar={showMyModal}
-     title="Desea suspender actividad"
-     bodyMessage={"Seguro que desea suspender actividad?"}
+     title="Suspender actividad"
+     bodyMessage={"¿Seguro que desea suspender la actividad? (Esta acción no se puede deshacer)."}
      handleConfirm={handleSuspender}
      handleCancel={()=> setShowMyModal(false)}
      />

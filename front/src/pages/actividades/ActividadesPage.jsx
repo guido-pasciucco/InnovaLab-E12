@@ -1,84 +1,113 @@
-import { useContext, useEffect, useState } from 'react'
-import { AuthContext } from '../../context/AuthContext'
-import { getActividades } from '../../services/apiRoutes'
-import TablaGeneral from '../../components/tables/TablaGeneral'
-import { Container } from 'react-bootstrap'
-import { Link } from 'react-router-dom'
-import { PlusCircle } from 'react-bootstrap-icons'
-import Helmet from '../../helmet/PageHelmet'
-import AlertInfo from '../../components/alerts/AlertInfo'
-
+import { useContext, useEffect, useState } from "react";
+import { AuthContext } from "../../context/AuthContext";
+import { getActividades, deleteActividades } from "../../services/apiRoutes";
+import TablaGeneral from "../../components/tables/TablaGeneral";
+import { Container } from "react-bootstrap";
+import { Link } from "react-router-dom";
+import { PlusCircle } from "react-bootstrap-icons";
+import Helmet from "../../helmet/PageHelmet";
+import AlertInfo from "../../components/alerts/AlertInfo";
+import MyModal from "../../components/modals/MyModal";
 export default function ActividadesPage() {
-  const [data, setData] = useState()
+  const [data, setData] = useState();
+  const [idItem, setIdItem ] = useState(null)
+  const [refresh, setRefresh] = useState(false)
 
-  const { getTokken } = useContext(AuthContext)
-  const token = getTokken()
+  const { getTokken } = useContext(AuthContext);
+  const token = getTokken();
 
-  const [showSpinner, setShowSpinner] = useState(true)
+  const [showSpinner, setShowSpinner] = useState(true);
+  const [mostrarMyModal, setMostrarMyModal] = useState(false)
 
   const getDataApi = async () => {
-    const res = await getActividades(token)
-    console.log('res actividades: ', res)
-    setData(res.data.data)
-    setShowSpinner(false)
-  }
+    setShowSpinner(true)
+    const res = await getActividades(token);
+    console.log("res actividades: ", res);
+    setData(res.data.data);
+    setShowSpinner(false);
+  };
 
   useEffect(() => {
-    getDataApi()
-  }, [])
+    getDataApi();
+  }, [refresh]);
 
   const columnasForm = [
     {
-      name: 'nombre',
-      label: 'Nombre',
-      type: 'text',
+      name: "nombre",
+      label: "Nombre",
+      type: "text",
       required: true,
     },
     {
-      name: 'tipo',
-      label: 'Tipo',
-      type: 'select',
+      name: "tipo",
+      label: "Tipo",
+      type: "select",
       options: [
-        { value: 'taller', label: 'Taller' },
-        { value: 'curso', label: 'Curso' },
-        { value: 'capacitacion', label: 'Capacitacion' },
-        { value: 'workshop', label: 'Workshop' },
+        { value: "taller", label: "Taller" },
+        { value: "curso", label: "Curso" },
+        { value: "capacitacion", label: "Capacitacion" },
+        { value: "workshop", label: "Workshop" },
       ],
     },
     {
-      name: 'estado',
-      label: 'Estado',
-      type: 'select',
+      name: "estado",
+      label: "Estado",
+      type: "select",
       options: [
-        { value: 'programada', label: 'Programada' },
-        { value: 'cancelada', label: 'Cancelada' },
+        { value: "programada", label: "Programada" },
+        { value: "cancelada", label: "Cancelada" },
       ],
     },
     {
-      name: 'fecha',
-      label: 'Fecha',
-      type: 'date',
+      name: "fecha",
+      label: "Fecha",
+      type: "date",
       required: true,
     },
     {
-      name: 'hora_inicio',
-      label: 'Hora Inicio',
-      type: 'time',
+      name: "hora_inicio",
+      label: "Hora Inicio",
+      type: "time",
       required: true,
     },
     {
-      name: 'hora_fin',
-      label: 'Hora Fin',
-      type: 'time',
+      name: "hora_fin",
+      label: "Hora Fin",
+      type: "time",
       required: true,
     },
-  ]
+  ];
+
+  const handleDelete = async (item) => {
+    setMostrarMyModal(true)
+    console.log(item);
+    setIdItem(item.id)
+
+  };
+
+  const handleConfirmarDelete = async () =>{
+    try{
+      await deleteActividades(getTokken(), idItem)
+      setRefresh(prev => !prev)
+    }catch(err){
+      console.log(err)
+    }finally{
+      setMostrarMyModal(false)
+    }
+  }
   return (
     <>
       <Helmet title="Actividades" description="Lista de actividades" />
       <AlertInfo
         title="Resumen de Actividades"
         description="En esta sección podés crear nuevas actividades y/o consultar un resumen de las actividades programadas, visualizar sus fechas, horarios, espacios asignados y estado, para realizar un seguimiento de la planificación."
+      />
+      <MyModal
+      mostrar={mostrarMyModal}
+      title="Eliminar actividad"
+      bodyMessage={"Seguro que desea eliminar la actividad"}
+      handleCancel={()=> setMostrarMyModal(false)}
+      handleConfirm={handleConfirmarDelete}
       />
       <Container>
         <div className="d-flex flex-row justify-content-between align-items-center ">
@@ -92,10 +121,14 @@ export default function ActividadesPage() {
             </Link>
           </div>
         </div>
-        <div className='bg-light p-4 rounded-3 shadow-sm'>
-          <TablaGeneral datos={data} showSpinner={showSpinner} />
+        <div className="bg-light p-4 rounded-3 shadow-sm">
+          <TablaGeneral
+            datos={data}
+            showSpinner={showSpinner}
+            onEliminar={handleDelete}
+          />
         </div>
       </Container>
     </>
-  )
+  );
 }
