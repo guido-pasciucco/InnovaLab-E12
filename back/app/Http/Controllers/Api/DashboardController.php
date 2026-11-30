@@ -15,16 +15,13 @@ class DashboardController extends Controller
 {
     /**
      * GET /api/v1/dashboard/resumen
-     * Devuelve el payload completo consolidado con ALIASES para compatibilidad total con Frontend:
-     * - kpis
-     * - alertas_recientes / alertas
-     * - actividades_hoy / actividades
-     * - ocupacion_espacios / espacios_mas_utilizados / ocupacion_por_espacio
-     * - recursos_mayor_demanda / equipos_mas_demandados
+     * Devuelve el payload completo consolidado con ALIASES para compatibilidad total con Frontend.
      */
     public function resumen(Request $request): \Illuminate\Http\JsonResponse
     {
         $hoy = Carbon::today();
+        $todayStr = $hoy->toDateString();
+        $timeNow = Carbon::now()->toTimeString();
         $inicioSemana = Carbon::now()->startOfWeek();
         $finSemana = Carbon::now()->endOfWeek();
 
@@ -35,7 +32,7 @@ class DashboardController extends Controller
             $alertasActivas = Alerta::whereIn('estado', ['activa', 'pendiente'])->count();
             $conflictosPendientes = DB::table('conflicto')->where('resuelto', false)->count();
         } catch (\Throwable $e) {
-            // Fallback si la tabla no existe o falla
+            // Fallback si la tabla no existe
         }
 
         $alertasConsolidadas = $alertasActivas > 0 ? $alertasActivas : $conflictosPendientes;
@@ -83,13 +80,67 @@ class DashboardController extends Controller
             $alertasRecientes = collect();
         }
 
-        // 3. Actividades de Hoy
+        // 3. Actividades de Hoy (Actualización automática de estado + Join con Espacios)
         $actividadesHoy = collect();
         try {
-            $actividadesHoy = DB::table('actividades')
-                ->whereDate('fecha', $hoy)
-                ->orderBy('hora_inicio', 'asc')
+            // Transición automática de estado
+            DB::table('actividades')
+                ->whereNotIn('estado', ['cancelada', 'finalizada'])
+                ->where(function ($query) use ($todayStr, $timeNow) {
+                    $query->where('fecha', '<', $todayStr)
+                          ->orWhere(function ($q) use ($todayStr, $timeNow) {
+                              $q->where('fecha', $todayStr)
+                                ->where('hora_fin', '<', $timeNow);
+                          });
+                })
+                ->update(['estado' => 'finalizada']);
+
+            DB::table('actividades')
+                ->where('estado', 'programada')
+                ->where('fecha', $todayStr)
+                ->where('hora_inicio', '<=', $timeNow)
+                ->where('hora_fin', '>=', $timeNow)
+                ->update(['estado' => 'en_curso']);
+
+            // Consulta de actividades de hoy con información del espacio reservado
+            $actividadesRaw = DB::table('actividades')
+                ->leftJoin('reserva_espacio', 'actividades.id', '=', 'reserva_espacio.actividad_id')
+                ->leftJoin('espacios', 'reserva_espacio.espacio_id', '=', 'espacios.id')
+                ->whereDate('actividades.fecha', $todayStr)
+                ->select(
+                    'actividades.id',
+                    'actividades.nombre',
+                    'actividades.tipo',
+                    'actividades.fecha',
+                    'actividades.hora_inicio',
+                    'actividades.hora_fin',
+                    'actividades.participantes_estimados',
+                    'actividades.estado',
+                    'espacios.id as espacio_id',
+                    'espacios.nombre as espacio_nombre',
+                    'espacios.ubicacion as espacio_ubicacion'
+                )
+                ->orderBy('actividades.hora_inicio', 'asc')
                 ->get();
+
+            $actividadesHoy = $actividadesRaw->map(function ($a) {
+                return [
+                    'id'                      => $a->id,
+                    'nombre'                  => $a->nombre,
+                    'tipo'                    => $a->tipo,
+                    'fecha'                   => $a->fecha,
+                    'hora_inicio'             => $a->hora_inicio,
+                    'hora_fin'                => $a->hora_fin,
+                    'participantes_estimados' => $a->participantes_estimados,
+                    'estado'                  => $a->estado,
+                    'espacio_nombre'          => $a->espacio_nombre ?? 'Sin espacio asignado',
+                    'espacio'                 => $a->espacio_id ? [
+                        'id'        => $a->espacio_id,
+                        'nombre'    => $a->espacio_nombre,
+                        'ubicacion' => $a->espacio_ubicacion
+                    ] : null
+                ];
+            });
         } catch (\Throwable $e) {
             $actividadesHoy = collect();
         }
@@ -104,21 +155,21 @@ class DashboardController extends Controller
                     ->where('estado', 'confirmada')
                     ->get();
 
-                $horasReservadas = 0;
+                $horas = 0;
                 foreach ($reservas as $r) {
                     $inicio = Carbon::parse($r->fecha_hora_inicio);
                     $fin = Carbon::parse($r->fecha_hora_fin);
-                    $horasReservadas += $fin->diffInHours($inicio);
+                    $horas += $fin->diffInHours($inicio);
                 }
 
-                $porcentaje = $horasReservadas > 0 ? min(100, round(($horasReservadas / 8) * 100, 1)) : 0;
+                $porcentaje = $horas > 0 ? min(100, round(($horas / 8) * 100, 1)) : 0;
 
                 return [
                     'espacio_id'           => $espacio->id,
                     'nombre'               => $espacio->nombre,
                     'tipo'                 => $espacio->tipo,
                     'total_reservas'       => $reservas->count(),
-                    'horas_reservadas'     => $horasReservadas,
+                    'horas_reservadas'     => $horas,
                     'porcentaje_ocupacion' => $porcentaje,
                 ];
             })->sortByDesc('horas_reservadas')->values();
@@ -126,29 +177,34 @@ class DashboardController extends Controller
             $ocupacionEspacios = collect();
         }
 
-        // 5. Recursos con Mayor Demanda / Equipos Más Demandados
+        // 5. Recursos con Mayor Demanda
         $recursosMayorDemanda = collect();
-        $critico = collect();
         try {
             $recursosMayorDemanda = DB::table('equipamiento')
                 ->leftJoin('equipamiento_reserva', 'equipamiento.id', '=', 'equipamiento_reserva.equipamiento_id')
                 ->select(
                     'equipamiento.id',
                     'equipamiento.nombre',
+                    'equipamiento.numero_identificacion',
                     'equipamiento.categoria',
                     'equipamiento.tipo_movilidad',
                     'equipamiento.estado',
                     DB::raw('COUNT(equipamiento_reserva.reserva_id) as total_reservas')
                 )
-                ->groupBy('equipamiento.id', 'equipamiento.nombre', 'equipamiento.categoria', 'equipamiento.tipo_movilidad', 'equipamiento.estado')
+                ->groupBy('equipamiento.id', 'equipamiento.nombre', 'equipamiento.numero_identificacion', 'equipamiento.categoria', 'equipamiento.tipo_movilidad', 'equipamiento.estado')
                 ->orderBy('total_reservas', 'desc')
                 ->take(5)
                 ->get();
-
-            $critico = Equipamiento::whereIn('estado', ['mantenimiento', 'fuera_de_servicio'])
-                ->get(['id', 'nombre', 'categoria', 'estado', 'updated_at']);
         } catch (\Throwable $e) {
             $recursosMayorDemanda = collect();
+        }
+
+        $critico = collect();
+        try {
+            $critico = Equipamiento::whereIn('estado', ['mantenimiento', 'fuera_de_servicio'])
+                ->get(['id', 'nombre', 'numero_identificacion', 'categoria', 'estado', 'updated_at']);
+        } catch (\Throwable $e) {
+            $critico = collect();
         }
 
         return response()->json([
