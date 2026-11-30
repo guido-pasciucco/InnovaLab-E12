@@ -233,7 +233,7 @@ export default function ChatIaPage() {
 
               <Button
                 type="submit"
-                className="btn-primary"
+                className="btn btn-primary"
                 disabled={cargando || !mensaje.trim()}
               >
                 <BsSendFill className="me-2" />
