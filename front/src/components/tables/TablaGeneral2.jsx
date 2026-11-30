@@ -1,31 +1,18 @@
 import Table from 'react-bootstrap/Table'
-import 'bootstrap/dist/css/bootstrap.min.css'
 import { Link } from 'react-router-dom'
 import { BsEye, BsTrash, BsPen } from 'react-icons/bs'
 import { Button } from 'react-bootstrap'
-import { useState } from 'react'
+import { useState, useContext } from 'react'
 import MyModal from '../modals/MyModal'
-import { useContext } from 'react'
+import SelectedBadge from '../badges/SelectedBadge'
 import { AuthContext } from '../../context/AuthContext'
 import { deleteEspacioApi } from '../../services/apiRoutes'
-import { useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
-
-const badgesDeEstado = {
-  disponible: 'badge bg-success',
-  confirmada: 'badge bg-success',
-  programada: 'badge bg-primary',
-  borrador: 'badge bg-secondary',
-  mantenimiento: 'badge bg-warning',
-}
-
-// borderless hover responsive
 
 function TablaGeneral2({ items, refresh, handleEditar }) {
   const [showModal, setShowModal] = useState(false)
   const [idItem, setIdItem] = useState(null)
   const [showSpinner, setShowSpinner] = useState(false)
-  const [data, setData] = useState(null)
 
   const { getTokken } = useContext(AuthContext)
 
@@ -35,17 +22,13 @@ function TablaGeneral2({ items, refresh, handleEditar }) {
       await deleteEspacioApi(idItem, getTokken())
       toast.success('Registro eliminado con exito')
       setShowModal(false)
-      setShowSpinner(false)
       refresh((prev) => !prev)
     } catch (err) {
       console.log('Error al eliminar el registro: ', err)
       toast.error('Error al eliminar el registro.')
+    } finally {
+      setShowSpinner(false)
     }
-  }
-
-  const capitalizarPrimeraLetra = (texto = '') => {
-    const valor = texto.toLowerCase().trim()
-    return valor.charAt(0).toUpperCase() + valor.slice(1)
   }
 
   return (
@@ -72,25 +55,9 @@ function TablaGeneral2({ items, refresh, handleEditar }) {
               <td>{item.capacidad}</td>
               <td>{item.ubicacion}</td>
               <td className="text-center align-middle">
-                <span
-                  className={
-                    badgesDeEstado[item.estado?.toLowerCase().trim()] ||
-                    'badge bg-secondary'
-                  }
-                >
-                  {capitalizarPrimeraLetra(item.estado)}
-                </span>
+                <SelectedBadge label={item.estado} />
               </td>
               <td>
-                {/* <Link className="text-decoration-none" to={`${item.id}`}>
-                <BsEye />
-                Ver
-              </Link>
-              <Button>
-                <BsTrash />
-                Eliminar
-              </Button> */}
-
                 <div className="d-flex flex-row gap-1 align-items-center">
                   <Link className="text-decoration-none" to={`${item.id}`}>
                     <Button variant="link" className="text-decoration-none">
@@ -126,8 +93,8 @@ function TablaGeneral2({ items, refresh, handleEditar }) {
 
       <MyModal
         mostrar={showModal}
-        title="¿Eliminar este equipamiento?"
-        bodyMessage="Esta acción no se puede deshacer. Las reservas futuras del equipo quedaran sin efecto."
+        title="¿Eliminar este espacio?"
+        bodyMessage="Esta acción no se puede deshacer. Las reservas futuras del espacio quedarán sin efecto."
         handleConfirm={handleEliminar}
         handleCancel={() => setShowModal(false)}
       />
