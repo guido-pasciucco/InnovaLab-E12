@@ -1,5 +1,6 @@
 import Calendario from '../../components/others/calendar'
 import GenericSelect from '../../components/others/select'
+import SelectedBadge from '../../components/badges/SelectedBadge.jsx'
 import { Link } from 'react-router-dom'
 import { useEffect, useState, useContext } from 'react'
 import { AuthContext } from '../../context/AuthContext.jsx'
@@ -103,10 +104,10 @@ export default function CalendarioReservasPage() {
     getData()
   }, [])
 
-  const handleSelectChange = (setter) => (valOrEvent) => {
-    const valor = valOrEvent?.target ? valOrEvent.target.value : valOrEvent;
-    setter(valor || 'Todos');
-  };
+  // const handleSelectChange = (setter) => (valOrEvent) => {
+  //   const valor = valOrEvent?.target ? valOrEvent.target.value : valOrEvent;
+  //   setter(valor || 'Todos');
+  // };
 
   console.log('reservas', reservas)
   return (
@@ -125,7 +126,7 @@ export default function CalendarioReservasPage() {
         <div className="d-flex flex-column justify-content-center">
           <h1 className="text-start h1">Calendario</h1>
           <p>
-            {textoSemana} * {espacioSeleccionado === 'Todos' ? 'Todos los espacios' : espacioSeleccionado}
+            {textoSemana} * {!espacioSeleccionado || espacioSeleccionado === 'Todos' ? 'Todos los espacios' : espacioSeleccionado}
           </p>
         </div>
         <div className="d-flex flex-row gap-2">
@@ -156,19 +157,11 @@ export default function CalendarioReservasPage() {
             onChange={(e) => setActividadSeleccionada(e.target.value)}
           />
         </div>
-        {/* <div className="bg-danger p-3 rounded-3 shadow-sm">
-          Alerta de superposición
-        </div> */}
-        <div className="d-flex flex-row gap-2">
-          <span className="bg-primary p-1 rounded-3 shadow-sm text-white">Programada</span>
-          <span className="bg-success p-1 rounded-3 shadow-sm text-white">En curso</span>
-          <span className="bg-secondary p-1 rounded-3 shadow-sm text-white">Finalizada</span>
-          <span className="bg-danger p-1 rounded-3 shadow-sm text-white">Cancelada</span>
-          {/* <span className="bg-warning p-1 rounded-3 shadow-sm">Pendiente</span>
-          <span className="bg-warning p-1 rounded-3 shadow-sm">
-            Mantenimiento
-          </span>
-          <span className="bg-danger p-1 rounded-3 shadow-sm">Conflicto</span> */}
+        <div className="d-flex flex-row gap-2 align-items-center">
+          <SelectedBadge label="programada" />
+          <SelectedBadge label="en_curso" />
+          <SelectedBadge label="finalizada" />
+          <SelectedBadge label="cancelada" />
         </div>
       </div>
       {showSpinner ? <Spinner /> :

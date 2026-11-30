@@ -7,17 +7,14 @@ import { useEffect, useState, useContext } from 'react';
 import { AuthContext } from "../../context/AuthContext.jsx";
 import ModalEditarReserva from '../modals/editReservationModal.jsx';
 import "./calendar.css";
+import { obtenerEstadoEfectivo } from "../../pages/calendario/obtenerEstadoDeReservas.jsx";
 
 export default function Calendario({ eventos, onRefrescarEventos }) {
   const [actividades, setActividades] = useState([]);
+  const [ahora, setAhora] = useState(() => new Date());
   const { getTokken } = useContext(AuthContext);
   const [reservaSeleccionada, setReservaSeleccionada] = useState(null);
   const [mostrarModal, setMostrarModal] = useState(false);
-
-  //Clave para manejar los cambios de estado de las reservas dentro de la grilla del calendario
-  const calendarKey = eventos
-    .map((ev) => `${ev.id}-${ev.estado}-${ev.fecha_hora_inicio}-${ev.fecha_hora_fin}`)
-    .join('|');
 
   const getData = async () => {
     const res = await getActividades(getTokken());
@@ -28,52 +25,76 @@ export default function Calendario({ eventos, onRefrescarEventos }) {
     getData();
   }, []);
 
-  const nombresDeEventos = eventos.map((ev) => {
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setAhora(new Date());
+    }, 60000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  const eventosConEstado = eventos.map((ev) => ({
+    ...ev,
+    estadoEfectivo: obtenerEstadoEfectivo(ev, ahora),
+  }));
+
+  // Clave para reflejar cambios de estado efectivo, horario o cantidad de eventos
+  const calendarKey = eventosConEstado
+    .map(
+      (ev) =>
+        `${ev.id}-${ev.estadoEfectivo}-${ev.fecha_hora_inicio}-${ev.fecha_hora_fin}`
+    )
+    .join('|');
+
+  const nombresDeEventos = eventosConEstado.map((ev) => {
     const actividad = actividades.find((act) => act.id === ev.actividad_id);
     return actividad ? actividad.nombre : 'Evento sin nombre';
   });
 
-  const nombresDeSalas = eventos.map((ev) => ev.espacio?.nombre || 'Sala sin nombre');
+  const nombresDeSalas = eventosConEstado.map(
+    (ev) => ev.espacio?.nombre || 'Sala sin nombre'
+  );
 
   const obtenerEstilosPorEstado = (estado) => {
     const normalizado = String(estado || '').toLowerCase().trim();
 
-    // Suspendidas o canceladas
+    // Suspendidas o canceladas (Rojo pastel)
     if (normalizado === 'suspendida' || normalizado === 'cancelada') {
       return {
-        backgroundColor: '#dc3545',
-        borderColor: '#dc3545',
-        textColor: '#ffffff',
+        backgroundColor: '#fde2e4',
+        borderColor: '#f9c2c6',
+        textColor: '#9b1c24',
       };
     }
 
-    // Finalizadas
+    // Finalizadas (Gris pastel)
     if (normalizado === 'finalizada') {
       return {
-        backgroundColor: '#6c757d',
-        borderColor: '#6c757d',
-        textColor: '#ffffff',
+        backgroundColor: '#e9ecef',
+        borderColor: '#ced4da',
+        textColor: '#495057',
       };
     }
 
-    // En curso
+    // En curso (Verde pastel)
     if (normalizado === 'en curso' || normalizado === 'en_curso') {
       return {
-        backgroundColor: '#198754',
-        borderColor: '#198754',
-        textColor: '#ffffff',
+        backgroundColor: '#dcfce7',
+        borderColor: '#b7f0c8',
+        textColor: '#146c2e',
       };
     }
 
-    // Programadas (y estado predeterminado)
+    // Programadas (Azul pastel - predeterminado)
     return {
-      backgroundColor: '#0d6efd',
-      borderColor: '#0d6efd',
-      textColor: '#ffffff',
+      backgroundColor: '#dcebff',
+      borderColor: '#b6d2ff',
+      textColor: '#1446a0',
     };
   };
-  const eventosFormatados = eventos.map((ev, index) => {
-    const colores = obtenerEstilosPorEstado(ev.estado);
+
+  const eventosFormatados = eventosConEstado.map((ev, index) => {
+    const colores = obtenerEstilosPorEstado(ev.estadoEfectivo);
 
     return {
       id: String(ev.id),
@@ -84,7 +105,10 @@ export default function Calendario({ eventos, onRefrescarEventos }) {
       borderColor: colores.borderColor,
       textColor: colores.textColor,
       extendedProps: {
-        reserva: ev,
+        reserva: {
+          ...ev,
+          estado: ev.estadoEfectivo,
+        },
         sala: nombresDeSalas[index],
       },
     };
@@ -103,11 +127,10 @@ export default function Calendario({ eventos, onRefrescarEventos }) {
     );
   };
 
-
   const handleEventClick = (info) => {
     const reserva =
       info.event.extendedProps.reserva ||
-      eventos.find((ev) => String(ev.id) === String(info.event.id));
+      eventosConEstado.find((ev) => String(ev.id) === String(info.event.id));
 
     if (reserva) {
       setReservaSeleccionada(reserva);
@@ -122,9 +145,6 @@ export default function Calendario({ eventos, onRefrescarEventos }) {
 
   return (
     <div className="container-fluid p-3 calendario-wrapper">
-      {/*
-        La clave 'key={eventos.length}' recrea FullCalendar cuando cambia la cantidad de eventos.
-      */}
       <FullCalendar
         key={calendarKey}
         plugins={[timeGridPlugin, interactionPlugin]}

@@ -1,24 +1,26 @@
 import Badge from "react-bootstrap/Badge";
+import "./SelectedBadge.css";
 
-const VARIANTE_POR_ESTADO = {
-  disponible: "success",
-  confirmada: "success",
-  resuelta:"success",
-  fuera_de_servicio: "danger",
-  cancelada: "danger",
-  programada: "primary",
-  en_curso: "success",
-  finalizada: "secondary"
+const CLASE_POR_ESTADO = {
+  disponible: "badge-tono-exito",
+  confirmada: "badge-tono-exito",
+  resuelta: "badge-tono-exito",
+  en_curso: "badge-tono-exito",
+  programada: "badge-tono-programada",
+  fuera_de_servicio: "badge-tono-peligro",
+  cancelada: "badge-tono-peligro",
+  finalizada: "badge-tono-finalizada",
 };
 
 const TEXTO_POR_ESTADO = {
   disponible: "Disponible",
   confirmada: "Confirmada",
+  resuelta: "Resuelta",
   fuera_de_servicio: "Fuera de servicio",
   cancelada: "Cancelada",
   programada: "Programada",
   en_curso: "En curso",
-  finalizada: "Finalizada"
+  finalizada: "Finalizada",
 };
 
 function normalizarEstado(valor) {
@@ -39,30 +41,31 @@ function formatearTexto(valor) {
     .trim()
     .toLowerCase()
     .replace(/_/g, " ")
-    .replace(/(^|\s)\p{L}/gu, letra =>
-      letra.toUpperCase()
-    );
+    .replace(/(^|\s)\p{L}/gu, (letra) => letra.toUpperCase());
 }
 
 function SelectedBadge({ bg, label }) {
-  let variante;
+  let claseTono;
   let texto;
 
   if (label === true) {
-    variante = bg ?? "success";
+    claseTono = "badge-tono-exito";
     texto = "Activo";
   } else if (label === false) {
-    variante = bg ?? "danger";
+    claseTono = "badge-tono-peligro";
     texto = "Inactivo";
   } else {
     const clave = normalizarEstado(label);
-
-    variante = bg ?? VARIANTE_POR_ESTADO[clave] ?? "warning";
+    claseTono = CLASE_POR_ESTADO[clave] ?? "badge-tono-aviso";
     texto = TEXTO_POR_ESTADO[clave] ?? formatearTexto(label);
   }
 
   return (
-    <Badge pill bg={variante}>
+    <Badge
+      pill
+      bg=""
+      className={`selected-badge-pill ${claseTono} ${bg ? `bg-${bg}` : ""}`.trim()}
+    >
       {texto}
     </Badge>
   );
