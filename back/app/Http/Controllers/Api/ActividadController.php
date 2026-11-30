@@ -42,7 +42,7 @@ class ActividadController extends Controller
                 ->where('hora_fin', '>=', $timeNow)
                 ->update(['estado' => 'en_curso']);
         } catch (\Throwable $e) {
-            // Silencioso para evitar romper consultas si falta alguna columna
+            // Silencioso para evitar romper consultas ante cualquier imprevisto
         }
     }
 
