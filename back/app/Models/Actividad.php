@@ -26,10 +26,6 @@ class Actividad extends Model
         return $this->belongsTo(Usuario::class, 'responsable_id');
     }
 
-    /**
-     * Alias de relación 'docente' -> 'responsable'
-     * Previene 'BadMethodCallException: Call to undefined relationship [docente]'
-     */
     public function docente(): BelongsTo
     {
         return $this->belongsTo(Usuario::class, 'responsable_id');
@@ -40,10 +36,6 @@ class Actividad extends Model
         return $this->hasMany(ReservaEspacio::class, 'actividad_id');
     }
 
-    /**
-     * Alias de relación 'reservas' -> 'reservasEspacio'
-     * Previene 'BadMethodCallException: Call to undefined relationship [reservas]'
-     */
     public function reservas(): HasMany
     {
         return $this->hasMany(ReservaEspacio::class, 'actividad_id');

@@ -31,16 +31,15 @@ class ActividadController extends Controller
 
             if ($request->has('search') && !empty($request->query('search'))) {
                 $search = $request->query('search');
-                $query->where('nombre', 'like', "%{$search}%");
+                $query->where('nombre', 'like', "%{\$search}%");
             }
 
-            $actividades = $query->with(['docente', 'responsable', 'reservas.espacio', 'reservasEspacio.espacio'])->get();
+            $actividades = $query->orderBy('fecha', 'desc')->orderBy('hora_inicio', 'asc')->get();
 
             return response()->json([
                 'data' => ActividadResource::collection($actividades)
             ]);
         } catch (\Throwable $e) {
-            // Manejo defensivo contra cualquier fallo no previsto
             $actividades = Actividad::all();
             return response()->json([
                 'data' => ActividadResource::collection($actividades)
@@ -67,7 +66,7 @@ class ActividadController extends Controller
 
     public function show($id): JsonResponse
     {
-        $actividad = Actividad::with(['docente', 'responsable', 'reservas.espacio', 'reservasEspacio.espacio'])->findOrFail($id);
+        $actividad = Actividad::findOrFail($id);
 
         return response()->json([
             'data' => new ActividadResource($actividad)
