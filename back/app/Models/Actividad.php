@@ -8,9 +8,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Actividad extends Model
 {
-    protected  = 'actividades';
+    protected $table = 'actividades';
 
-    protected  = [
+    protected $fillable = [
         'nombre',
         'tipo',
         'responsable_id',
@@ -23,26 +23,34 @@ class Actividad extends Model
 
     public function responsable(): BelongsTo
     {
-        return ->belongsTo(Usuario::class, 'responsable_id');
+        return $this->belongsTo(Usuario::class, 'responsable_id');
     }
 
+    /**
+     * Alias de relación 'docente' -> 'responsable'
+     * Previene 'BadMethodCallException: Call to undefined relationship [docente]'
+     */
     public function docente(): BelongsTo
     {
-        return ->belongsTo(Usuario::class, 'responsable_id');
+        return $this->belongsTo(Usuario::class, 'responsable_id');
     }
 
     public function reservasEspacio(): HasMany
     {
-        return ->hasMany(ReservaEspacio::class, 'actividad_id');
+        return $this->hasMany(ReservaEspacio::class, 'actividad_id');
+    }
+
+    /**
+     * Alias de relación 'reservas' -> 'reservasEspacio'
+     * Previene 'BadMethodCallException: Call to undefined relationship [reservas]'
+     */
+    public function reservas(): HasMany
+    {
+        return $this->hasMany(ReservaEspacio::class, 'actividad_id');
     }
 
     public function reservasEquipamiento(): HasMany
     {
-        return ->hasMany(ReservaEquipamiento::class, 'actividad_id');
-    }
-
-    public function reservas(): HasMany
-    {
-        return ->hasMany(ReservaEspacio::class, 'actividad_id');
+        return $this->hasMany(ReservaEquipamiento::class, 'actividad_id');
     }
 }
