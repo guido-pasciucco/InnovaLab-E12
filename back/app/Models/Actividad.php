@@ -2,17 +2,15 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Actividad extends Model
 {
-    use HasFactory;
+    protected  = 'actividades';
 
-    protected $table = 'actividades';
-
-    protected $fillable = [
+    protected  = [
         'nombre',
         'tipo',
         'responsable_id',
@@ -25,11 +23,26 @@ class Actividad extends Model
 
     public function responsable(): BelongsTo
     {
-        return $this->belongsTo(Usuario::class, 'responsable_id');
+        return ->belongsTo(Usuario::class, 'responsable_id');
     }
 
     public function docente(): BelongsTo
     {
-        return $this->belongsTo(Usuario::class, 'responsable_id');
+        return ->belongsTo(Usuario::class, 'responsable_id');
+    }
+
+    public function reservasEspacio(): HasMany
+    {
+        return ->hasMany(ReservaEspacio::class, 'actividad_id');
+    }
+
+    public function reservasEquipamiento(): HasMany
+    {
+        return ->hasMany(ReservaEquipamiento::class, 'actividad_id');
+    }
+
+    public function reservas(): HasMany
+    {
+        return ->hasMany(ReservaEspacio::class, 'actividad_id');
     }
 }

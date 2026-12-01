@@ -15,120 +15,119 @@ class ActividadController extends Controller
 {
     /**
      * GET /api/v1/actividades
-     * Obtiene el listado de actividades con sus relaciones relacionales completas.
      */
-    public function index(Request $request): JsonResponse
+    public function index(Request ): JsonResponse
     {
-        $query = Actividad::query();
+        try {
+             = Actividad::query();
 
-        if ($request->has('estado') && !empty($request->query('estado'))) {
-            $query->where('estado', $request->query('estado'));
+            if (->filled('estado')) {
+                ->where('estado', ->query('estado'));
+            }
+
+            if (->filled('tipo')) {
+                ->where('tipo', ->query('tipo'));
+            }
+
+            if (->filled('docente_id')) {
+                ->where('responsable_id', ->query('docente_id'));
+            } elseif (->filled('responsable_id')) {
+                ->where('responsable_id', ->query('responsable_id'));
+            }
+
+            if (->filled('search')) {
+                 = ->query('search');
+                ->where('nombre', 'like', "%{}%");
+            }
+
+            if (->filled('fecha')) {
+                ->whereDate('fecha', ->query('fecha'));
+            }
+
+             = ->with([
+                'responsable',
+                'docente',
+                'reservasEspacio.espacio',
+                'reservasEquipamiento.equipamiento'
+            ])
+            ->orderBy('fecha', 'desc')
+            ->orderBy('hora_inicio', 'asc')
+            ->get();
+
+            return response()->json([
+                'data' => ActividadResource::collection()
+            ]);
+        } catch (\Throwable ) {
+            return response()->json([
+                'error'   => 'Ocurrió un problema al obtener las actividades',
+                'message' => ->getMessage(),
+                'data'    => []
+            ], 500);
         }
-
-        if ($request->has('tipo') && !empty($request->query('tipo'))) {
-            $query->where('tipo', $request->query('tipo'));
-        }
-
-        if ($request->has('docente_id') && !empty($request->query('docente_id'))) {
-            $query->where(function ($q) use ($request) {
-                $q->where('responsable_id', $request->query('docente_id'))
-                  ->orWhere('docente_id', $request->query('docente_id'));
-            });
-        }
-
-        if ($request->has('search') && !empty($request->query('search'))) {
-            $search = $request->query('search');
-            $query->where('nombre', 'like', "%{$search}%");
-        }
-
-        if ($request->has('fecha') && !empty($request->query('fecha'))) {
-            $query->whereDate('fecha', $request->query('fecha'));
-        }
-
-        $actividades = $query->with([
-            'docente',
-            'responsable',
-            'reservasEspacio.espacio',
-            'reservasEquipamiento.equipamiento'
-        ])
-        ->orderBy('fecha', 'desc')
-        ->orderBy('hora_inicio', 'asc')
-        ->get();
-
-        return response()->json([
-            'data' => ActividadResource::collection($actividades)
-        ]);
     }
 
     /**
      * POST /api/v1/actividades
-     * Registra una nueva actividad garantizando integridad atómica (DB::transaction)
-     * e insertando simultáneamente en 'actividades', 'reserva_espacio' y 'reserva_equipamiento'.
      */
-    public function store(ActividadRequest $request): JsonResponse
+    public function store(ActividadRequest ): JsonResponse
     {
-        return DB::transaction(function () use ($request) {
-            $data = $request->validated();
+        return DB::transaction(function () use () {
+             = ->validated();
 
-            // Normalización de campos docente/responsable
-            $responsableId = $data['responsable_id'] 
-                ?? $data['docente_id'] 
-                ?? $request->input('responsable_id')
-                ?? $request->input('docente_id')
-                ?? $request->user()?->id 
+             = ['responsable_id'] 
+                ?? ['docente_id'] 
+                ?? ->input('responsable_id')
+                ?? ->input('docente_id')
+                ?? ->user()?->id 
                 ?? 1;
 
-            // Normalización de participantes estimadas
-            $participantes = $data['participantes_estimados'] 
-                ?? $data['cantidad_alumnos'] 
-                ?? $request->input('participantes_estimados')
-                ?? $request->input('cantidad_alumnos')
+             = ['participantes_estimados'] 
+                ?? ['cantidad_alumnos'] 
+                ?? ->input('participantes_estimados')
+                ?? ->input('cantidad_alumnos')
                 ?? 20;
 
-            // 1. Crear registro en la tabla 'actividades'
-            $actividad = Actividad::create([
-                'nombre'                  => $data['nombre'],
-                'tipo'                    => $data['tipo'],
-                'responsable_id'          => $responsableId,
-                'fecha'                   => $data['fecha'] ?? now()->toDateString(),
-                'hora_inicio'             => $data['hora_inicio'] ?? '09:00:00',
-                'hora_fin'                => $data['hora_fin'] ?? '11:00:00',
-                'participantes_estimados' => $participantes,
-                'estado'                  => $data['estado'] ?? 'programada',
+             = Actividad::create([
+                'nombre'                  => ['nombre'],
+                'tipo'                    => ['tipo'],
+                'responsable_id'          => ,
+                'fecha'                   => ['fecha'] ?? now()->toDateString(),
+                'hora_inicio'             => ['hora_inicio'] ?? '09:00:00',
+                'hora_fin'                => ['hora_fin'] ?? '11:00:00',
+                'participantes_estimados' => ,
+                'estado'                  => ['estado'] ?? 'programada',
             ]);
 
-            // 2. Persistir Reserva de Espacio asociada (si fue enviado espacio_id)
-            $espacioId = $request->input('espacio_id') ?? $data['espacio_id'] ?? null;
-            if ($espacioId) {
-                $fechaStr = $actividad->fecha;
-                $inicio = Carbon::parse("{$fechaStr} {$actividad->hora_inicio}");
-                $fin = Carbon::parse("{$fechaStr} {$actividad->hora_fin}");
+             = ->input('espacio_id') ?? ['espacio_id'] ?? null;
+            if () {
+                 = ->fecha;
+                 = Carbon::parse("{} {->hora_inicio}");
+                 = Carbon::parse("{} {->hora_fin}");
 
                 DB::table('reserva_espacio')->insert([
-                    'actividad_id' => $actividad->id,
-                    'espacio_id'   => $espacioId,
-                    'hora_inicio'  => $inicio,
-                    'hora_fin'     => $fin,
+                    'actividad_id' => ->id,
+                    'espacio_id'   => ,
+                    'hora_inicio'  => ,
+                    'hora_fin'     => ,
                     'estado'       => 'confirmada',
                     'created_at'   => now(),
                     'updated_at'   => now(),
                 ]);
             }
 
-            // 3. Persistir Equipamiento Reservado asociado (si se envían equipamientos)
-            $equipamientos = $request->input('equipamiento_ids') 
-                ?? $request->input('equipamientos') 
-                ?? $data['equipamiento_ids'] 
+             = ->input('equipamiento_ids') 
+                ?? ->input('equipamientos') 
+                ?? ['equipamiento_ids'] 
                 ?? [];
 
-            if (!empty($equipamientos) && is_array($equipamientos)) {
-                foreach ($equipamientos as $equipamientoId) {
+            if (!empty() && is_array()) {
+                foreach ( as ) {
                     DB::table('reserva_equipamiento')->insert([
-                        'actividad_id'    => $actividad->id,
-                        'equipamiento_id' => $equipamientoId,
+                        'actividad_id'    => ->id,
+                        'equipamiento_id' => ,
                         'cantidad'        => 1,
-                        'hora_inicio'     => $actividad->hora_inicio,
-                        'hora_fin'        => $actividad->hora_fin,
+                        'hora_inicio'     => ->hora_inicio,
+                        'hora_fin'        => ->hora_fin,
                         'estado'          => 'confirmada',
                         'created_at'      => now(),
                         'updated_at'      => now(),
@@ -137,11 +136,11 @@ class ActividadController extends Controller
             }
 
             return response()->json([
-                'message' => 'Actividad académica registrada exitosamente con reserva de espacio y equipamiento integrados.',
+                'message' => 'Actividad académica registrada exitosamente.',
                 'data'    => new ActividadResource(
-                    $actividad->load([
-                        'docente',
+                    ->load([
                         'responsable',
+                        'docente',
                         'reservasEspacio.espacio',
                         'reservasEquipamiento.equipamiento'
                     ])
@@ -152,51 +151,48 @@ class ActividadController extends Controller
 
     /**
      * GET /api/v1/actividades/{id}
-     * Muestra el detalle completo de una actividad específica con sus relaciones cargadas.
      */
-    public function show($id): JsonResponse
+    public function show(): JsonResponse
     {
-        $actividad = Actividad::with([
-            'docente',
+         = Actividad::with([
             'responsable',
+            'docente',
             'reservasEspacio.espacio',
             'reservasEquipamiento.equipamiento'
-        ])->findOrFail($id);
+        ])->findOrFail();
 
         return response()->json([
-            'data' => new ActividadResource($actividad)
+            'data' => new ActividadResource()
         ]);
     }
 
     /**
      * PUT/PATCH /api/v1/actividades/{id}
-     * Actualiza la actividad de forma atómica y sincroniza sus reservas relacionales.
      */
-    public function update(ActividadRequest $request, $id): JsonResponse
+    public function update(ActividadRequest , ): JsonResponse
     {
-        return DB::transaction(function () use ($request, $id) {
-            $actividad = Actividad::findOrFail($id);
-            $data = $request->validated();
+        return DB::transaction(function () use (, ) {
+             = Actividad::findOrFail();
+             = ->validated();
 
-            $actividad->update($data);
+            ->update();
 
-            // Actualización de espacio si viene espacio_id
-            if ($request->has('espacio_id')) {
-                $espacioId = $request->input('espacio_id');
-                $fechaStr = $actividad->fecha;
-                $inicio = Carbon::parse("{$fechaStr} {$actividad->hora_inicio}");
-                $fin = Carbon::parse("{$fechaStr} {$actividad->hora_fin}");
+            if (->has('espacio_id')) {
+                 = ->input('espacio_id');
+                 = ->fecha;
+                 = Carbon::parse("{} {->hora_inicio}");
+                 = Carbon::parse("{} {->hora_fin}");
 
                 DB::table('reserva_espacio')
-                    ->where('actividad_id', $actividad->id)
+                    ->where('actividad_id', ->id)
                     ->delete();
 
-                if ($espacioId) {
+                if () {
                     DB::table('reserva_espacio')->insert([
-                        'actividad_id' => $actividad->id,
-                        'espacio_id'   => $espacioId,
-                        'hora_inicio'  => $inicio,
-                        'hora_fin'     => $fin,
+                        'actividad_id' => ->id,
+                        'espacio_id'   => ,
+                        'hora_inicio'  => ,
+                        'hora_fin'     => ,
                         'estado'       => 'confirmada',
                         'created_at'   => now(),
                         'updated_at'   => now(),
@@ -207,9 +203,9 @@ class ActividadController extends Controller
             return response()->json([
                 'message' => 'Actividad actualizada exitosamente.',
                 'data'    => new ActividadResource(
-                    $actividad->fresh([
-                        'docente',
+                    ->fresh([
                         'responsable',
+                        'docente',
                         'reservasEspacio.espacio',
                         'reservasEquipamiento.equipamiento'
                     ])
@@ -220,19 +216,18 @@ class ActividadController extends Controller
 
     /**
      * DELETE /api/v1/actividades/{id}
-     * Elimina una actividad y limpia en cascada sus reservas relacionales asociadas.
      */
-    public function destroy($id): JsonResponse
+    public function destroy(): JsonResponse
     {
-        return DB::transaction(function () use ($id) {
-            $actividad = Actividad::findOrFail($id);
+        return DB::transaction(function () use () {
+             = Actividad::findOrFail();
 
-            DB::table('reserva_espacio')->where('actividad_id', $actividad->id)->delete();
-            DB::table('reserva_equipamiento')->where('actividad_id', $actividad->id)->delete();
-            $actividad->delete();
+            DB::table('reserva_espacio')->where('actividad_id', ->id)->delete();
+            DB::table('reserva_equipamiento')->where('actividad_id', ->id)->delete();
+            ->delete();
 
             return response()->json([
-                'message' => 'Actividad y reservas relacionales eliminadas exitosamente.'
+                'message' => 'Actividad eliminada exitosamente.'
             ]);
         });
     }
