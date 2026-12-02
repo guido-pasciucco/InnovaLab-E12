@@ -3,6 +3,7 @@ import Topbar from '../components/bars/topbar'
 import Sidebar from '../components/bars/sidebar'
 import { useState } from 'react'
 import { List } from 'react-bootstrap-icons'
+import EquipoDesarrollo from '../components/others/equipoDesarrollo'
 
 export default function Layout() {
   const [collapsed, setCollapsed] = useState(false)
@@ -36,6 +37,7 @@ export default function Layout() {
 
         <Topbar />
         <Outlet />
+        <EquipoDesarrollo />
       </main>
     </div>
   )
