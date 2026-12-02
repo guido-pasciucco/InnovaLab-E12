@@ -11,6 +11,27 @@ class ReservaRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('estado') && is_string($this->estado)) {
+            $estado = strtolower(trim($this->estado));
+            $map = [
+                'programado'  => 'confirmada',
+                'confirmado'  => 'confirmada',
+                'cancelado'   => 'cancelada',
+                'pendiente'   => 'pendiente',
+                'rechazado'   => 'rechazada',
+                'planificada' => 'confirmada',
+                'activa'      => 'confirmada',
+                'aprobada'    => 'confirmada',
+                'aprobado'    => 'confirmada',
+            ];
+            $this->merge([
+                'estado' => $map[$estado] ?? $estado
+            ]);
+        }
+    }
+
     public function rules(): array
     {
         $rules = [
@@ -18,13 +39,12 @@ class ReservaRequest extends FormRequest
             'espacio_id'        => 'sometimes|exists:espacios,id',
             'fecha_hora_inicio' => 'required|date',
             'fecha_hora_fin'    => 'required|date|after:fecha_hora_inicio',
-            'estado'            => 'sometimes|in:pendiente,confirmada,programada,rechazada,cancelada',
+            'estado'            => 'sometimes|nullable|string|in:pendiente,confirmada,programada,planificada,en_curso,finalizada,rechazada,cancelada,activa,aprobada,completada,solicitada,cancelado,confirmado,programado',
             'equipamiento_ids'  => 'nullable|array',
             'equipamiento_ids.*' => 'exists:equipamiento,id',
             'observaciones'     => 'nullable|string'
         ];
 
-        // En la creación (POST) exigimos que sea al menos a partir de hoy (permitiendo reservas del mismo día)
         if ($this->isMethod('post')) {
             $rules['fecha_hora_inicio'] = 'required|date|after_or_equal:today';
         }

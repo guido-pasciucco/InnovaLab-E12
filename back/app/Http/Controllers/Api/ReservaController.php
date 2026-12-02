@@ -21,36 +21,29 @@ class ReservaController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        try {
-            $query = Reserva::query();
+        $query = Reserva::query();
 
-            if ($request->has('espacio_id')) {
-                $query->where('espacio_id', $request->query('espacio_id'));
-            }
-
-            if ($request->has('actividad_id')) {
-                $query->where('actividad_id', $request->query('actividad_id'));
-            }
-
-            if ($request->has('estado')) {
-                $query->where('estado', $request->query('estado'));
-            }
-
-            if ($request->has('fecha')) {
-                $query->whereDate('fecha_hora_inicio', $request->query('fecha'));
-            }
-
-            $reservas = $query->with(['espacio', 'actividad', 'equipamientos', 'solicitante'])->get();
-
-            return response()->json([
-                'data' => ReservaResource::collection($reservas)
-            ]);
-        } catch (\Throwable $e) {
-            $reservas = Reserva::all();
-            return response()->json([
-                'data' => ReservaResource::collection($reservas)
-            ]);
+        if ($request->has('espacio_id')) {
+            $query->where('espacio_id', $request->query('espacio_id'));
         }
+
+        if ($request->has('actividad_id')) {
+            $query->where('actividad_id', $request->query('actividad_id'));
+        }
+
+        if ($request->has('estado')) {
+            $query->where('estado', $request->query('estado'));
+        }
+
+        if ($request->has('fecha')) {
+            $query->whereDate('fecha_hora_inicio', $request->query('fecha'));
+        }
+
+        $reservas = $query->with(['espacio', 'actividad', 'equipamientos', 'solicitante'])->get();
+
+        return response()->json([
+            'data' => ReservaResource::collection($reservas)
+        ]);
     }
 
     public function store(ReservaRequest $request): JsonResponse
@@ -58,6 +51,17 @@ class ReservaController extends Controller
         $data = $request->validated();
         $equipamientoIds = $data['equipamiento_ids'] ?? [];
 
+        // Normalización explícita de estado para reserva
+        if (isset($data['estado'])) {
+            $est = strtolower(trim($data['estado']));
+            if (in_array($est, ['programada', 'planificada', 'activa', 'aprobada'])) {
+                $data['estado'] = 'confirmada';
+            }
+        } else {
+            $data['estado'] = 'confirmada';
+        }
+
+        // Validar disponibilidad sin solapamiento
         $validacion = $this->conflictService->verificarDisponibilidad(
             $data['espacio_id'],
             $data['fecha_hora_inicio'],
@@ -74,8 +78,6 @@ class ReservaController extends Controller
         }
 
         $data['usuario_solicitante_id'] = $request->user()?->id ?? 1;
-        $data['estado'] = $data['estado'] ?? 'confirmada';
-        if ($data['estado'] === 'programada') { $data['estado'] = 'confirmada'; }
 
         $reserva = Reserva::create($data);
 
@@ -104,14 +106,21 @@ class ReservaController extends Controller
         $data = $request->validated();
         $equipamientoIds = $data['equipamiento_ids'] ?? [];
 
-        // Regla de reactivación automática
+        // Normalización explícita de estado
+        if (isset($data['estado'])) {
+            $est = strtolower(trim($data['estado']));
+            if (in_array($est, ['programada', 'planificada', 'activa', 'aprobada'])) {
+                $data['estado'] = 'confirmada';
+            }
+        }
+
+        // Regla de reactivación automática:
+        // Si la reserva estaba cancelada y se edita sin enviar explícitamente un nuevo 'estado', reactivar a 'confirmada'
         if ($reserva->estado === 'cancelada' && !isset($data['estado'])) {
             $data['estado'] = 'confirmada';
         }
-        if (isset($data['estado']) && $data['estado'] === 'programada') {
-            $data['estado'] = 'confirmada';
-        }
 
+        // Validar disponibilidad ignorando la reserva actual
         $validacion = $this->conflictService->verificarDisponibilidad(
             $data['espacio_id'] ?? $reserva->espacio_id,
             $data['fecha_hora_inicio'] ?? $reserva->fecha_hora_inicio,
