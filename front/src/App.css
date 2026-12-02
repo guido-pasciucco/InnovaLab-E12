@@ -330,3 +330,43 @@
   opacity: 1;
   cursor: not-allowed;
 }
+
+
+/* paginacion tabla general */
+
+
+
+/* Paginación TablaGeneral */
+.pagination .page-link {
+  color: #1D3343;
+  border-color: #dee2e6;
+  background-color: #fff;
+  transition: all 0.2s ease;
+}
+
+/* Hover */
+.pagination .page-link:hover {
+  color: #1D3343;
+  background-color: #e9eef1;
+  border-color: #1D3343;
+}
+
+/* Página seleccionada */
+.pagination .page-item.active .page-link {
+  background-color: #F4C542;
+  border-color: #F4C542;
+  color: #1D3343;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+/* Foco */
+.pagination .page-link:focus {
+  box-shadow: 0 0 0 0.2rem rgba(244, 197, 66, 0.25);
+}
+
+/* Botones deshabilitados */
+.pagination .page-item.disabled .page-link {
+  color: #adb5bd;
+  background-color: #f8f9fa;
+}
