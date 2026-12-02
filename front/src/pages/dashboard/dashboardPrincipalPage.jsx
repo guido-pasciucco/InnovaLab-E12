@@ -76,7 +76,7 @@ export default function DashboardPrincipalPage() {
       console.log("Ejecutando getData con token", getTokken());
 
       const res = await getDashboardApi(getTokken());
-      console.log(res)
+      console.log(res);
 
       console.log("data en dashboard cargada: ", res.data);
       setDataApi(res.data);
@@ -181,7 +181,7 @@ export default function DashboardPrincipalPage() {
                         <div className="border rounded p-3 h-100 dashboard-item">
                           <div className="fw-semibold">{recurso.nombre}</div>
 
-                          <div className="fs-4 fw-bold text-primary">
+                          <div className="fs-4 fw-bold text-dark">
                             {recurso.total_reservas}
                           </div>
 
@@ -221,7 +221,10 @@ export default function DashboardPrincipalPage() {
                         <strong>{espacio.porcentaje}%</strong>
                       </div>
 
-                      <ProgressBar now={espacio.porcentaje} />
+                      <ProgressBar
+                        now={espacio.porcentaje}
+                        className="progress-innovalab"
+                      />
                     </div>
                   ))
                 ) : (
