@@ -18,7 +18,7 @@ class ReservaRequest extends FormRequest
             'espacio_id' => 'required|exists:espacios,id',
             'fecha_hora_inicio' => 'required|date|after_or_equal:now',
             'fecha_hora_fin' => 'required|date|after:fecha_hora_inicio',
-            'estado' => 'sometimes|in:pendiente,confirmada,rechazada,cancelada',
+            'estado' => 'sometimes|in:pendiente,confirmada,programada,rechazada,cancelada',
             'equipamiento_ids' => 'nullable|array',
             'equipamiento_ids.*' => 'exists:equipamiento,id',
             'observaciones' => 'nullable|string'
