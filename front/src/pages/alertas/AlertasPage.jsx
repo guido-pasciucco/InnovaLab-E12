@@ -3,7 +3,7 @@ import { useState, useEffect, useContext } from 'react'
 import { getAlertas, resolverAlerta } from '../../services/apiRoutes'
 import { AuthContext } from '../../context/AuthContext'
 import { BsInbox } from 'react-icons/bs'
-import {toast} from 'react-toastify'
+import { toast } from 'react-toastify'
 import TablaGeneral from '../../components/tables/TablaGeneral'
 import PageHelmet from '../../helmet/PageHelmet'
 import AlertInfo from '../../components/alerts/AlertInfo'
@@ -30,7 +30,7 @@ export default function AlertasPage() {
     try {
       setShowSpinner(true)
       const res = await getAlertas(getTokken())
-      const lista = Array.isArray(res.data) ? res.data : (res.data?.data || []); 
+      const lista = Array.isArray(res.data) ? res.data : (res.data?.data || []);
       setData(lista)
       console.log('Data alertas: ' + res.data)
     } catch (error) {
@@ -69,29 +69,36 @@ export default function AlertasPage() {
         description="En esta sección podés consultar las alertas activas relacionadas con los espacios y el equipamiento, identificar inconvenientes y realizar un seguimiento de las situaciones que requieren atención."
       />
 
-      <Container>
-        <h1 className="h1 mb-3">Alertas</h1>
+      <Container fluid className="px-3 px-md-4">
 
-        {showSpinner ? (
-          <TablaGeneral
-            datos={data}
-            showSpinner={showSpinner}
-            onResolver={handleResolver}
-            registrosPorPagina={3}
-          />
-        ) : data.length > 0 ? (
-          <TablaGeneral
-            datos={data}
-            showSpinner={showSpinner}
-            onResolver={handleResolver}
-            registrosPorPagina={3}
-          />
-        ) : (
-          <EmptyState
-            message="No se registran alertas activas en este momento."
-            description="Los espacios y equipos no presentan alertas pendientes."
-          />
-        )}
+        <div className="d-flex flex-column justify-content-center">
+          <h1 className="text-start h1 mb-4">Alertas</h1>
+        </div>
+
+        <div className="bg-light p-4 rounded-3 shadow-sm">
+
+          {showSpinner ? (
+            <TablaGeneral
+              datos={data}
+              showSpinner={showSpinner}
+              onResolver={handleResolver}
+              registrosPorPagina={3}
+            />
+          ) : data.length > 0 ? (
+            <TablaGeneral
+              datos={data}
+              showSpinner={showSpinner}
+              onResolver={handleResolver}
+              registrosPorPagina={3}
+            />
+          ) : (
+            <EmptyState
+              message="No se registran alertas activas en este momento."
+              description="Los espacios y equipos no presentan alertas pendientes."
+            />
+          )}
+        </div>
+
       </Container>
     </>
   )

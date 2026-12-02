@@ -152,8 +152,8 @@ export default function ActividadesPage() {
         datosIniciales={itemPut}
       />
 
-      <Container>
-        <div className="d-flex flex-row justify-content-between align-items-center ">
+      <Container fluid className="px-3 px-md-4">
+        <div className="d-flex flex-row justify-content-between align-items-center">
           <div className="d-flex flex-column justify-content-center">
             <h1 className="text-start h1 mb-4">Actividades</h1>
           </div>
