@@ -77,12 +77,14 @@ export default function AlertasPage() {
             datos={data}
             showSpinner={showSpinner}
             onResolver={handleResolver}
+            registrosPorPagina={3}
           />
         ) : data.length > 0 ? (
           <TablaGeneral
             datos={data}
             showSpinner={showSpinner}
             onResolver={handleResolver}
+            registrosPorPagina={3}
           />
         ) : (
           <EmptyState

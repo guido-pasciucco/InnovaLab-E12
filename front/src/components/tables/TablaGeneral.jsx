@@ -10,11 +10,12 @@ function TablaGeneral({
   onEditar,
   onEliminar,
   onResolver,
+  registrosPorPagina,
 }) {
   const [resolviendoId, setResolviendoId] = useState(null);
   const [paginaActual, setPaginaActual] = useState(1);
 
-  const registrosPorPagina = 3;
+  // const registrosPorPagina = 3;
 
   const totalPaginas = Math.ceil(datos.length / registrosPorPagina);
 

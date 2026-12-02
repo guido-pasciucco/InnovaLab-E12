@@ -170,6 +170,7 @@ export default function ActividadesPage() {
             showSpinner={showSpinner}
             onEliminar={handleDelete}
             onEditar={handleEdit}
+            registrosPorPagina={10}
           />
         </div>
       </Container>

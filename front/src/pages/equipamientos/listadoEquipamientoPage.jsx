@@ -1,6 +1,6 @@
 import Search from '../../components/others/search.jsx'
 import GenericSelect from '../../components/others/select.jsx'
-import { Table } from 'react-bootstrap'
+import { Table, Modal, Button, Form, Spinner, Pagination } from 'react-bootstrap'
 import { useContext, useEffect, useState } from 'react'
 import { AuthContext } from '../../context/AuthContext.jsx'
 import {
@@ -10,9 +10,7 @@ import {
   putEquipamientoApi,
   deleteEquipamientoApi,
 } from '../../services/apiRoutes.js'
-import { Modal, Button, Form, Alert } from 'react-bootstrap'
 import { toast } from 'react-toastify'
-import { Spinner } from 'react-bootstrap'
 import SelectedBadge from '../../components/badges/SelectedBadge.jsx'
 import MyModal from '../../components/modals/MyModal.jsx'
 import { Link } from 'react-router-dom'
@@ -93,6 +91,28 @@ export default function ListadoEquipamientoPage() {
       setShowSpinner(false);
     }
   }
+
+  const [paginaActual, setPaginaActual] = useState(1);
+  const registrosPorPagina = 10;
+  const totalPaginas = Math.max(
+    1,
+    Math.ceil(resultadosFiltrados.length / registrosPorPagina)
+  )
+  // Si cambian los filtros o se reducen los resultados, vuelve a una página válida
+  useEffect(() => {
+    setPaginaActual(1)
+  }, [terminoBusqueda, terminoBusquedaEstado, terminoBusquedaMovilidad])
+
+  useEffect(() => {
+    setPaginaActual((pagina) => Math.min(pagina, totalPaginas))
+  }, [totalPaginas])
+
+  const indiceInicial = (paginaActual - 1) * registrosPorPagina
+  const datosPaginados = resultadosFiltrados.slice(
+    indiceInicial,
+    indiceInicial + registrosPorPagina
+  )
+
 
   const { getTypeAndToken } = useContext(AuthContext);
   const { token_type, access_token } = getTypeAndToken();
@@ -306,7 +326,7 @@ export default function ListadoEquipamientoPage() {
               </tr>
             </thead>
             <tbody>
-              {resultadosFiltrados.length === 0 ? (
+              {datosPaginados.length === 0 ? (
                 /* Si ya cargó pero la búsqueda no arrojó resultados */
                 <tr>
                   <td colSpan="8" className="text-center text-muted py-4">
@@ -315,8 +335,8 @@ export default function ListadoEquipamientoPage() {
                 </tr>
               ) : (
                 /* Si ya cargó y hay resultados, hacemos el .map() */
-                resultadosFiltrados.map((sim, i) => (
-                  <tr key={sim.id || i}>
+                datosPaginados.map((sim, i) => (
+                  <tr key={sim.id ?? i}>
                     <td>{sim.id}</td>
                     <td>{sim.nombre}</td>
                     <td>{sim.categoria}</td>
@@ -364,6 +384,39 @@ export default function ListadoEquipamientoPage() {
           Fijo: Permanece en su espacio. Trasladable: Se reserva con la
           actividad y puede usarse en otros espacios
         </p> */}
+
+        {/* PAGINACIÓN */}
+        {totalPaginas > 1 && (
+          <div className="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 mt-3">
+            <small className="text-muted">
+              Mostrando {indiceInicial + 1}-
+              {Math.min(indiceInicial + registrosPorPagina, datosPaginados.length)} de{" "}
+              {datosPaginados.length} registros
+            </small>
+
+            <Pagination className="mb-0">
+              <Pagination.Prev
+                disabled={paginaActual === 1}
+                onClick={() => setPaginaActual((prev) => prev - 1)}
+              />
+
+              {Array.from({ length: totalPaginas }, (_, index) => (
+                <Pagination.Item
+                  key={index + 1}
+                  active={paginaActual === index + 1}
+                  onClick={() => setPaginaActual(index + 1)}
+                >
+                  {index + 1}
+                </Pagination.Item>
+              ))}
+
+              <Pagination.Next
+                disabled={paginaActual === totalPaginas}
+                onClick={() => setPaginaActual((prev) => prev + 1)}
+              />
+            </Pagination>
+          </div>
+        )}
       </div>
       {/* modal del post */}
       <Modal show={show} onHide={handleClose}>
