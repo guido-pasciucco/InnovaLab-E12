@@ -13,7 +13,7 @@ class ReservaRequest extends FormRequest
 
     public function rules(): array
     {
-         = [
+        $rules = [
             'actividad_id'      => 'sometimes|exists:actividades,id',
             'espacio_id'        => 'sometimes|exists:espacios,id',
             'fecha_hora_inicio' => 'required|date',
