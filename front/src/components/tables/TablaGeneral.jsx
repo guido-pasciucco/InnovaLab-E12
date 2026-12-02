@@ -7,10 +7,10 @@ import { useEffect, useState } from "react";
 function TablaGeneral({
   datos = [],
   showSpinner = false,
-  onEditar,
-  onEliminar,
-  onResolver,
-  registrosPorPagina,
+  onEditar = null,
+  onEliminar = null,
+  onResolver = null,
+  registrosPorPagina = 10,
 }) {
   const [resolviendoId, setResolviendoId] = useState(null);
   const [paginaActual, setPaginaActual] = useState(1);
