@@ -11,83 +11,91 @@ use Illuminate\Http\JsonResponse;
 
 class ActividadController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(Request ): JsonResponse
     {
         try {
-            $query = Actividad::query();
+             = Actividad::query();
 
-            if ($request->has('estado') && !empty($request->query('estado'))) {
-                $query->where('estado', $request->query('estado'));
+            if (->has('estado') && !empty(->query('estado'))) {
+                ->where('estado', ->query('estado'));
             }
 
-            if ($request->has('tipo') && !empty($request->query('tipo'))) {
-                $query->where('tipo', $request->query('tipo'));
+            if (->has('tipo') && !empty(->query('tipo'))) {
+                ->where('tipo', ->query('tipo'));
             }
 
-            if ($request->has('docente_id') && !empty($request->query('docente_id'))) {
-                $docId = $request->query('docente_id');
-                $query->where('responsable_id', $docId);
+            if (->has('docente_id') && !empty(->query('docente_id'))) {
+                 = ->query('docente_id');
+                ->where('responsable_id', );
             }
 
-            if ($request->has('search') && !empty($request->query('search'))) {
-                $search = $request->query('search');
-                $query->where('nombre', 'like', "%{\$search}%");
+            if (->has('search') && !empty(->query('search'))) {
+                 = ->query('search');
+                ->where('nombre', 'like', "%{}%");
             }
 
-            $actividades = $query->orderBy('fecha', 'desc')->orderBy('hora_inicio', 'asc')->get();
+             = ->orderBy('fecha', 'desc')->orderBy('hora_inicio', 'asc')->get();
 
             return response()->json([
-                'data' => ActividadResource::collection($actividades)
+                'data' => ActividadResource::collection()
             ]);
-        } catch (\Throwable $e) {
-            $actividades = Actividad::all();
+        } catch (\Throwable ) {
+             = Actividad::all();
             return response()->json([
-                'data' => ActividadResource::collection($actividades)
+                'data' => ActividadResource::collection()
             ]);
         }
     }
 
-    public function store(ActividadRequest $request): JsonResponse
+    public function store(ActividadRequest ): JsonResponse
     {
-        $data = $request->validated();
-        if (!isset($data['responsable_id']) && !isset($data['docente_id'])) {
-            $data['responsable_id'] = $request->user()?->id ?? 1;
-        } elseif (isset($data['docente_id']) && !isset($data['responsable_id'])) {
-            $data['responsable_id'] = $data['docente_id'];
+         = ->validated();
+        if (!isset(['responsable_id']) && !isset(['docente_id'])) {
+            ['responsable_id'] = ->user()?->id ?? 1;
+        } elseif (isset(['docente_id']) && !isset(['responsable_id'])) {
+            ['responsable_id'] = ['docente_id'];
         }
 
-        $actividad = Actividad::create($data);
+         = Actividad::create();
 
         return response()->json([
             'message' => 'Actividad académica registrada exitosamente',
-            'data' => new ActividadResource($actividad)
+            'data' => new ActividadResource()
         ], 201);
     }
 
-    public function show($id): JsonResponse
+    public function show(): JsonResponse
     {
-        $actividad = Actividad::findOrFail($id);
+         = Actividad::findOrFail();
 
         return response()->json([
-            'data' => new ActividadResource($actividad)
+            'data' => new ActividadResource()
         ]);
     }
 
-    public function update(ActividadRequest $request, $id): JsonResponse
+    public function update(ActividadRequest , ): JsonResponse
     {
-        $actividad = Actividad::findOrFail($id);
-        $actividad->update($request->validated());
+         = Actividad::findOrFail();
+         = ->validated();
+
+        // Regla de reactivación automática:
+        // Si la actividad estaba cancelada y se edita sin enviar un nuevo 'estado', reactivar a 'programada'
+        if (->estado === 'cancelada' && !isset(['estado'])) {
+            ['estado'] = 'programada';
+        }
+
+        ->update();
 
         return response()->json([
             'message' => 'Actividad actualizada exitosamente',
-            'data' => new ActividadResource($actividad)
+            'data' => new ActividadResource()
         ]);
     }
 
-    public function destroy($id): JsonResponse
+    public function destroy(): JsonResponse
     {
-        $actividad = Actividad::findOrFail($id);
-        $actividad->delete();
+         = Actividad::findOrFail();
+        ->delete();
 
         return response()->json([
             'message' => 'Actividad eliminada exitosamente'
