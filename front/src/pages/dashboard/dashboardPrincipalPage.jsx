@@ -253,6 +253,7 @@ export default function DashboardPrincipalPage() {
                   <TablaGeneral
                     datos={dataApi.alertas_recientes}
                     showSpinner={false}
+                    registrosPorPagina={3}
                   />
                 ) : (
                   <EmptyState
@@ -280,6 +281,7 @@ export default function DashboardPrincipalPage() {
                   <TablaGeneral
                     datos={dataApi.actividades_hoy}
                     showSpinner={false}
+                    registrosPorPagina={2}
                   />
                 ) : (
                   <EmptyState
