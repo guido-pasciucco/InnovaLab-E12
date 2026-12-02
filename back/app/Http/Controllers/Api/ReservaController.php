@@ -75,6 +75,7 @@ class ReservaController extends Controller
 
         $data['usuario_solicitante_id'] = $request->user()?->id ?? 1;
         $data['estado'] = $data['estado'] ?? 'confirmada';
+        if ($data['estado'] === 'programada') { $data['estado'] = 'confirmada'; }
 
         $reserva = Reserva::create($data);
 
@@ -105,6 +106,9 @@ class ReservaController extends Controller
 
         // Regla de reactivación automática
         if ($reserva->estado === 'cancelada' && !isset($data['estado'])) {
+            $data['estado'] = 'confirmada';
+        }
+        if (isset($data['estado']) && $data['estado'] === 'programada') {
             $data['estado'] = 'confirmada';
         }
 
