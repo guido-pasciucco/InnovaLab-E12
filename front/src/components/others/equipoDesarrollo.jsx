@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Button, Modal } from 'react-bootstrap'
+import { useState } from "react";
+import { Button, Modal } from "react-bootstrap";
 import {
   BsPeople,
   BsCodeSlash,
@@ -12,126 +12,121 @@ import {
   BsWhatsapp,
   BsEnvelope,
   BsArrowLeft,
-} from 'react-icons/bs'
-
-import './EquipoDesarrollo.css'
-
+} from "react-icons/bs";
+import "./EquipoDesarrollo.css";
 const areas = [
   {
-    titulo: 'Arquitectura Frontend',
-    etiqueta: 'Lógica e interfaz',
+    titulo: "Arquitectura Frontend",
+    etiqueta: "Lógica e interfaz",
     descripcion:
-      'Desarrollo de interfaces, arquitectura y estructura de la aplicación.',
+      "Desarrollo de interfaces, arquitectura y estructura de la aplicación.",
     icono: BsCodeSlash,
-    integrantes: ['Franco Perrone Rey'],
+    integrantes: ["Franco Perrone Rey", "Guido Nicolás Roces"],
     destacado: null,
   },
   {
-    titulo: 'Diseño UX/UI',
-    etiqueta: 'Experiencia visual',
+    titulo: "Diseño UX/UI",
+    etiqueta: "Experiencia visual",
     descripcion:
-      'Diseño de interfaces intuitivas y experiencias centradas en el usuario.',
+      "Diseño de interfaces intuitivas y experiencias centradas en el usuario.",
     icono: BsPalette,
-    integrantes: ['Andrea Barrera'],
+    integrantes: ["Andrea Barrera"],
     destacado: null,
   },
   {
-    titulo: 'Infraestructura Backend',
-    etiqueta: 'Datos y núcleo',
+    titulo: "Infraestructura Backend",
+    etiqueta: "Datos y núcleo",
     descripcion:
-      'Desarrollo de servicios, endpoints, seguridad y conexiones del sistema.',
+      "Desarrollo de servicios, endpoints, seguridad y conexiones del sistema.",
     icono: BsDatabase,
-    integrantes: ['Gabriel Fiasche'],
+    integrantes: ["Gabriel Fiasche"],
     destacado: null,
   },
   {
-    titulo: 'Analítica & Data',
-    etiqueta: 'Inteligencia de datos',
-    descripcion: 'Análisis de información, procesamiento de métricas y datos.',
+    titulo: "Analítica & Data",
+    etiqueta: "Inteligencia de datos",
+    descripcion: "Análisis de información, procesamiento de métricas y datos.",
     icono: BsPieChart,
-    integrantes: [null],
+    integrantes: ["Rebeca Ronco", "Paula Digr"],
     destacado: null,
   },
   {
-    titulo: 'Control de Calidad (QA)',
-    etiqueta: 'Calidad del sistema',
+    titulo: "Control de Calidad (QA)",
+    etiqueta: "Calidad del sistema",
     descripcion:
-      'Pruebas y validaciones para garantizar el correcto funcionamiento.',
+      "Pruebas y validaciones para garantizar el correcto funcionamiento.",
     icono: BsShieldLock,
-    integrantes: ['María Chiribao'],
+    integrantes: ["María Chiribao"],
     destacado: null,
   },
-]
+];
 
 const datosIntegrantes = {
-  'Franco Perrone Rey': {
-    rol: 'Desarrollador Frontend',
+  "Franco Perrone Rey": {
+    rol: "Desarrollador Frontend",
     descripcion:
-      'Responsable de la arquitectura y desarrollo de interfaces de usuario.',
-    linkedin: 'francoperronerey1991',
-    whatsapp: '9541165297111',
-    email: 'fperronerey@gmail.com',
+      "Responsable de la arquitectura y desarrollo de interfaces de usuario.",
+    linkedin: "francoperronerey1991",
+    whatsapp: "9541165297111",
+    email: "fperronerey@gmail.com",
   },
-  'Andrea Barrera': {
-    rol: 'Diseñadora UX/UI',
-    descripcion: 'Responsable del diseño visual y la experiencia de usuario.',
-    linkedin: '',
-    whatsapp: '',
-    email: '',
-  },
-
-  'Gabriel Fiasche': {
-    rol: 'Desarrollador Backend',
-    descripcion: 'Responsable de la infraestructura y lógica del servidor.',
-    linkedin: 'gabriel-fiasche',
-    whatsapp: '5491134264951',
-    email: 'gibarel@gmail.com',
-  },
-
-  null: {
-    rol: 'Analista de Datos',
+  "Andrea Barrera": {
+    rol: "Diseñadora UX/UI",
     descripcion:
-      'Responsable del análisis de métricas y procesamiento de información.',
-    linkedin: '',
-    whatsapp: '',
-    email: '',
+      "Especialista en investigación de usuarios, arquitectura de información, design systems y accesibilidad (Figma, Suite Adobe, Agile/Scrum).",
+    linkedin: "andrea-barrera-29838288",
+    whatsapp: null,
+    email: null,
   },
-  'María Chiribao': {
-    rol: 'Control de Calidad (QA)',
+  "Gabriel Fiasche": {
+    rol: "Desarrollador Backend",
+    descripcion: "Responsable de la infraestructura y lógica del servidor.",
+    linkedin: "gabriel-fiasche",
+    whatsapp: "5491134264951",
+    email: "gibarel@gmail.com",
+  },
+  "Guido Nicolás Roces": {
+    rol: "Desarrollador Frontend",
+    descripcion: "Responsable del desarrollo frontend.",
+    whatsapp: "5491153131233",
+    email: "gnroces@gmail.com",
+  },
+  "María Chiribao": {
+    rol: "Control de Calidad (QA)",
     descripcion:
-      'Responsable de verificar la calidad y funcionamiento del sistema.',
-    linkedin: '',
-    whatsapp: '',
-    email: '',
+      "Responsable de verificar la calidad y funcionamiento del sistema.",
+    linkedin: "",
+    whatsapp: "",
+    email: "",
   },
-}
+};
 
 export default function EquipoDesarrollo() {
-  const [mostrarModal, setMostrarModal] = useState(false)
-  const [integranteSeleccionado, setIntegranteSeleccionado] = useState(null)
+  const [mostrarModal, setMostrarModal] = useState(false);
+  const [integranteSeleccionado, setIntegranteSeleccionado] = useState(null);
 
   const seleccionarIntegrante = (nombre, area) => {
-    const datos = datosIntegrantes[nombre] || {}
+    const datos = datosIntegrantes[nombre] || {};
 
     setIntegranteSeleccionado({
       nombre,
       area,
-      rol: datos.rol || 'Integrante del equipo',
-      descripcion: datos.descripcion || 'Información próximamente disponible.',
-      linkedin: datos.linkedin || '',
-      whatsapp: datos.whatsapp || '',
-      email: datos.email || '',
-    })
-  }
+      rol: datos.rol || "Integrante del equipo",
+      descripcion: datos.descripcion || "Información próximamente disponible.",
+      linkedin: datos.linkedin || "",
+      whatsapp: datos.whatsapp || "",
+      email: datos.email || "",
+    });
+  };
 
   const volverAlEquipo = () => {
-    setIntegranteSeleccionado(null)
-  }
+    setIntegranteSeleccionado(null);
+  };
 
   const cerrarModal = () => {
-    setMostrarModal(false)
-    setIntegranteSeleccionado(null)
-  }
+    setMostrarModal(false);
+    setIntegranteSeleccionado(null);
+  };
 
   return (
     <>
@@ -149,7 +144,7 @@ export default function EquipoDesarrollo() {
         centered
         size="xl"
         dialogClassName={`equipo-modal ${
-          integranteSeleccionado ? 'perfil-activo' : ''
+          integranteSeleccionado ? "perfil-activo" : ""
         }`}
         backdropClassName="equipo-backdrop"
       >
@@ -169,8 +164,8 @@ export default function EquipoDesarrollo() {
             <Modal.Title>
               <BsStars className="me-2" />
               {integranteSeleccionado
-                ? 'Perfil del integrante'
-                : 'Nuestro equipo de desarrollo'}
+                ? "Perfil del integrante"
+                : "Nuestro equipo de desarrollo"}
             </Modal.Title>
           </div>
         </Modal.Header>
@@ -179,7 +174,7 @@ export default function EquipoDesarrollo() {
           {/* VISTA PRINCIPAL */}
           <div
             className={`equipo-vista ${
-              integranteSeleccionado ? 'equipo-vista-difuminada' : ''
+              integranteSeleccionado ? "equipo-vista-difuminada" : ""
             }`}
           >
             <p className="equipo-subtitulo">
@@ -189,7 +184,7 @@ export default function EquipoDesarrollo() {
 
             <div className="equipo-grid">
               {areas.map((area) => {
-                const Icono = area.icono
+                const Icono = area.icono;
 
                 return (
                   <div key={area.titulo} className="equipo-card">
@@ -212,8 +207,8 @@ export default function EquipoDesarrollo() {
                           type="button"
                           className={`equipo-integrante ${
                             nombre === area.destacado
-                              ? 'integrante-destacado'
-                              : ''
+                              ? "integrante-destacado"
+                              : ""
                           }`}
                           onClick={() =>
                             seleccionarIntegrante(nombre, area.titulo)
@@ -225,7 +220,7 @@ export default function EquipoDesarrollo() {
                       ))}
                     </div>
                   </div>
-                )
+                );
               })}
             </div>
           </div>
@@ -309,5 +304,5 @@ export default function EquipoDesarrollo() {
         </Modal.Body>
       </Modal>
     </>
-  )
+  );
 }
