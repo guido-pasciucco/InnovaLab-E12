@@ -6,7 +6,7 @@ import { Spinner } from 'react-bootstrap'
 import { Alert } from 'react-bootstrap'
 import { Row } from 'react-bootstrap'
 import { Button } from 'react-bootstrap'
-
+import EquipoDesarrollo from '../../components/others/equipoDesarrollo.jsx'
 import styles from './login.module.css'
 import PageHelmet from '../../helmet/PageHelmet.jsx'
 
@@ -168,6 +168,10 @@ export default function LoginPage() {
           </div>
         </div>
       </div>
+
+
+      {/* boton equipo de desarrollo */}
+      <EquipoDesarrollo />
     </>
   )
 }
