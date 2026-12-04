@@ -14,7 +14,7 @@ class ConsultaIaRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'pregunta' => 'required|string|min:3|max:1000'
+            'pregunta' => 'required|string|max:1000',
         ];
     }
 }
