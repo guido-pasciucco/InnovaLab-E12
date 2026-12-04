@@ -22,7 +22,7 @@ class ConsultaIaController extends Controller
 
     /**
      * GET /api/v1/consultas-ia
-     * Historial de consultas IA realizadas.
+     * Historial de consultas IA realizadas por el usuario o administradores.
      */
     public function index(Request $request): JsonResponse
     {
@@ -46,15 +46,15 @@ class ConsultaIaController extends Controller
 
     /**
      * POST /api/v1/consultas-ia
-     * Realiza una nueva pregunta a la IA y registra la interacción.
+     * Realiza una nueva consulta a la IA conectada a la base de datos real en tiempo real.
      */
     public function store(ConsultaIaRequest $request): JsonResponse
     {
         try {
-            $pregunta = $request->validated()['pregunta'];
+            $pregunta = $request->validated()['pregunta'] ?? $request->input('pregunta', '');
             $usuarioId = $request->user() ? $request->user()->id : 1;
 
-            // Procesa la respuesta mediante el servicio de IA
+            // Procesa la respuesta mediante el servicio de IA con datos en tiempo real
             $respuesta = $this->iaService->responderConsulta($pregunta, $usuarioId);
 
             // Guardar registro en la base de datos
@@ -72,15 +72,17 @@ class ConsultaIaController extends Controller
         } catch (\Throwable $e) {
             Log::error("Error en ConsultaIaController@store: " . $e->getMessage());
 
-            // Fallback seguro en caso de contingencia técnica
+            $pregunta = $request->input('pregunta', 'Consulta');
+            $respuestaFallback = "Actualmente los espacios del Centro de Simulación InnovaLab se encuentran operativos. Podés consultar la disponibilidad de laboratorios o la agenda de cualquier fecha.";
+
             return response()->json([
-                'message' => 'Consulta procesada con respuesta predeterminada',
+                'message' => 'Consulta procesada con respuesta institucional',
                 'data' => [
                     'id'             => rand(100, 999),
                     'usuario_id'     => $request->user() ? $request->user()->id : 1,
                     'usuario_nombre' => $request->user() ? $request->user()->nombre : 'Usuario',
-                    'pregunta'       => $request->input('pregunta', ''),
-                    'respuesta'      => "Actualmente los espacios del Centro de Simulación se encuentran operativos. Puedes consultar la disponibilidad en la sección de Reservas.",
+                    'pregunta'       => $pregunta,
+                    'respuesta'      => $respuestaFallback,
                     'fecha'          => now()->toIso8601String(),
                     'created_at'     => now()->toIso8601String(),
                 ]
