@@ -15,7 +15,7 @@ class IaAssistantService
      */
     public function responderConsulta(string $pregunta, int $usuarioId): string
     {
-        // 1. Intentar detectar fecha específica en la consulta
+        // 1. Intentar detectar fecha específica en la consulta (ej: '4 de diciembre', '30/11', 'hoy', 'mañana')
         $fechaDetectada = $this->extraerFechaDePregunta($pregunta);
 
         // 2. Obtener contexto enriquecido en tiempo real de la base de datos
@@ -26,29 +26,17 @@ class IaAssistantService
         
         if (!empty($apiKey)) {
             try {
-                $prompt = "Eres el Asistente Inteligente del Centro de Simulación InnovaLab (Sede 25 de Mayo 444, CABA).
-" .
-                          "Responde de forma concisa, clara, precisa y profesional a la consulta del usuario utilizando ÚNICAMENTE la información real del sistema cargada a continuación:
-
-" .
-                          "--- INFORMACIÓN EN TIEMPO REAL DE LA BASE DE DATOS ---
-" .
-                          $contextoBD . "
-" .
-                          "-----------------------------------------------------
-
-" .
-                          "Consulta del usuario: {$pregunta}
-
-" .
-                          "Instrucciones:
-" .
-                          "- Si preguntan por actividades, cursos o agenda en una fecha específica, enumera los nombres, horarios y el laboratorio/aula asignado.
-" .
-                          "- Si preguntan por disponibilidad de salas, lista las salas operativas y sus capacidades.
-" .
-                          "- Si solicitan un resumen operativo, proporciona los indicadores clave (espacios, alertas, actividades del día/semana).
-" .
+                $prompt = "Eres el Asistente Inteligente del Centro de Simulación InnovaLab (Sede 25 de Mayo 444, CABA).\n" .
+                          "Responde de forma concisa, clara, precisa y profesional a la consulta del usuario utilizando ÚNICAMENTE la información real del sistema cargada a continuación:\n\n" .
+                          "--- INFORMACIÓN EN TIEMPO REAL DE LA BASE DE DATOS ---\n" .
+                          $contextoBD . "\n" .
+                          "-----------------------------------------------------\n\n" .
+                          "Consulta del usuario: {$pregunta}\n\n" .
+                          "Instrucciones:\n" .
+                          "- Si preguntan por actividades en una fecha específica, indica cursos y laboratorios de esa fecha.\n" .
+                          "- Si preguntan por actividades en general o todas las fechas, enumera la agenda completa agrupada por día.\n" .
+                          "- Si preguntan por disponibilidad de salas o laboratorios libres, lista los espacios operativos y sus capacidades.\n" .
+                          "- Si solicitan un resumen operativo, proporciona indicadores clave (espacios, alertas, actividades del día/semana).\n" .
                           "- Sé directo, profesional e institucional.";
 
                 $response = Http::timeout(10)->post("https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={$apiKey}", [
@@ -102,11 +90,10 @@ class IaAssistantService
             return sprintf('%04d-%02d-%02d', $m[3], $m[2], $m[1]);
         }
         if (preg_match('/(\d{1,2})[\/-](\d{1,2})/', $p, $m)) {
-            $anio = Carbon::now()->year;
-            return sprintf('%04d-%02d-%02d', $anio, $m[2], $m[1]);
+            return sprintf('%04d-%02d-%02d', Carbon::now()->year, $m[2], $m[1]);
         }
 
-        // Formato '4 de diciembre', '30 de noviembre'
+        // Reconocimiento de días con mes en texto (ej: "4 de diciembre", "30 noviembre")
         $meses = [
             'enero' => '01', 'febrero' => '02', 'marzo' => '03', 'abril' => '04',
             'mayo' => '05', 'junio' => '06', 'julio' => '07', 'agosto' => '08',
@@ -116,9 +103,7 @@ class IaAssistantService
         foreach ($meses as $nombreMes => $numMes) {
             if (str_contains($p, $nombreMes)) {
                 if (preg_match('/(\d{1,2})\s*(?:de)?\s*' . $nombreMes . '/', $p, $m)) {
-                    $dia = (int)$m[1];
-                    $anio = Carbon::now()->year;
-                    return sprintf('%04d-%s-%02d', $anio, $numMes, $dia);
+                    return sprintf('%04d-%s-%02d', Carbon::now()->year, $numMes, (int)$m[1]);
                 }
             }
         }
@@ -127,53 +112,40 @@ class IaAssistantService
     }
 
     /**
-     * Construye un contexto completo con la base de datos para la IA
+     * Genera el contexto dinámico con datos reales de la BD para inyectar en la IA
      */
     private function obtenerContextoSistema(?string $fechaEspecifica): string
     {
         try {
-            $txt = "=== ESTADO DEL CENTRO DE SIMULACIÓN INNOVALAB ===
-
-";
+            $txt = "=== ESTADO DEL CENTRO DE SIMULACIÓN INNOVALAB ===\n\n";
 
             // Espacios
             $espacios = DB::table('espacios')->get();
-            $txt .= "ESPACIOS Y LABORATORIOS (" . $espacios->count() . " total):
-";
+            $txt .= "ESPACIOS Y LABORATORIOS (" . $espacios->count() . " total):\n";
             foreach ($espacios as $e) {
-                $txt .= "- [ID {$e->id}] {$e->nombre} ({$e->tipo}, Capacidad: {$e->capacidad}, {$e->ubicacion}) -> Estado: '{$e->estado}'
-";
+                $txt .= "- [ID {$e->id}] {$e->nombre} ({$e->tipo}, Capacidad: {$e->capacidad}, {$e->ubicacion}) -> Estado: '{$e->estado}'\n";
             }
 
             // Alertas
             $alertas = DB::table('alerta')->whereIn('estado', ['activa', 'pendiente'])->get();
-            $txt .= "
-ALERTAS ACTIVAS (" . $alertas->count() . "):
-";
+            $txt .= "\nALERTAS ACTIVAS (" . $alertas->count() . "):\n";
             if ($alertas->isEmpty()) {
-                $txt .= "- Sin alertas activas.
-";
+                $txt .= "- Sin alertas activas.\n";
             } else {
                 foreach ($alertas as $a) {
-                    $txt .= "- [{$a->tipo}] {$a->mensaje}
-";
+                    $txt .= "- [{$a->tipo}] {$a->mensaje}\n";
                 }
             }
 
             // Conflictos
             $conflictos = DB::table('conflicto')->where('resuelto', false)->get();
-            $txt .= "
-CONFLICTOS DE HORARIO PENDIENTES (" . $conflictos->count() . "):
-";
+            $txt .= "\nCONFLICTOS DE HORARIO PENDIENTES (" . $conflictos->count() . "):\n";
             foreach ($conflictos as $c) {
-                $txt .= "- {$c->descripcion}
-";
+                $txt .= "- {$c->descripcion}\n";
             }
 
             // Agenda de Actividades
-            $txt .= "
-AGENDA DE ACTIVIDADES Y CURSOS:
-";
+            $txt .= "\nAGENDA DE ACTIVIDADES Y CURSOS:\n";
             $queryActividades = DB::table('actividades')
                 ->leftJoin('reserva_espacio', 'actividades.id', '=', 'reserva_espacio.actividad_id')
                 ->leftJoin('espacios', 'reserva_espacio.espacio_id', '=', 'espacios.id')
@@ -190,20 +162,17 @@ AGENDA DE ACTIVIDADES Y CURSOS:
 
             if ($fechaEspecifica) {
                 $queryActividades->where('actividades.fecha', $fechaEspecifica);
-                $txt .= "(Filtro de fecha aplicado: {$fechaEspecifica})
-";
+                $txt .= "(Filtro de fecha específica aplicado: {$fechaEspecifica})\n";
             }
 
             $actividades = $queryActividades->orderBy('actividades.fecha')->orderBy('actividades.hora_inicio')->get();
 
             if ($actividades->isEmpty()) {
-                $txt .= "- No se registran actividades agendadas" . ($fechaEspecifica ? " para la fecha {$fechaEspecifica}." : ".") . "
-";
+                $txt .= "- No se registran actividades agendadas" . ($fechaEspecifica ? " para la fecha {$fechaEspecifica}." : ".") . "\n";
             } else {
                 foreach ($actividades as $act) {
                     $lugar = $act->espacio_nombre ? "en {$act->espacio_nombre}" : "(Espacio no asignado)";
-                    $txt .= "- {$act->fecha} | {$act->hora_inicio} a {$act->hora_fin}: '{$act->nombre}' ({$act->tipo}) {$lugar} [Estado: {$act->estado}]
-";
+                    $txt .= "- Fecha: {$act->fecha} | Horario: {$act->hora_inicio} a {$act->hora_fin} | Actividad: '{$act->nombre}' ({$act->tipo}) {$lugar} [Estado: {$act->estado}]\n";
                 }
             }
 
@@ -220,9 +189,127 @@ AGENDA DE ACTIVIDADES Y CURSOS:
     {
         $p = mb_strtolower($pregunta);
 
-        // A. Consulta de Agenda / Cursos / Actividades por Fecha
-        if ($fechaEspecifica || str_contains($p, 'curso') || str_contains($p, 'actividad') || str_contains($p, 'taller') || str_contains($p, 'agenda') || str_contains($p, 'clase') || str_contains($p, 'programad')) {
-            $targetDate = $fechaEspecifica ?: Carbon::today()->toDateString();
+        // 1. Clasificación de Intención: Disponibilidad de Salas / Espacios
+        if (str_contains($p, 'disponib') || str_contains($p, 'libre') || str_contains($p, 'libres') || str_contains($p, 'espacio') || str_contains($p, 'espacios') || str_contains($p, 'sala') || str_contains($p, 'salas') || str_contains($p, 'laboratorio') || str_contains($p, 'laboratorios') || str_contains($p, 'aula') || str_contains($p, 'aulas') || str_contains($p, 'salon')) {
+            try {
+                $espacios = DB::table('espacios')->whereIn('estado', ['disponible', 'operativo'])->get();
+                if ($espacios->isEmpty()) {
+                    return "Actualmente no se registran espacios marcados como disponibles en la base de datos.";
+                }
+                $lista = $espacios->map(fn($e) => "• **{$e->nombre}** ({$e->tipo}, cap. {$e->capacidad} pers. - {$e->ubicacion})")->implode("\n");
+                
+                $menciónFecha = $fechaEspecifica ? " (para la fecha " . Carbon::parse($fechaEspecifica)->format('d/m/Y') . ")" : "";
+                return "🏫 **Espacios y Laboratorios Disponibles**{$menciónFecha} ({$espacios->count()} operativos en Sede 25 de Mayo 444):\n\n{$lista}";
+            } catch (\Throwable $e) {
+                return "Espacios de simulación operativos y disponibles para reserva.";
+            }
+        }
+
+        // 2. Clasificación de Intención: Resumen Operativo / Métricas
+        if (str_contains($p, 'resumen') || str_contains($p, 'estado') || str_contains($p, 'operativ') || str_contains($p, 'general') || str_contains($p, 'situacion') || str_contains($p, 'kpi') || str_contains($p, 'indicador')) {
+            try {
+                $totalEspacios = DB::table('espacios')->count();
+                $espaciosDisponibles = DB::table('espacios')->whereIn('estado', ['disponible', 'operativo'])->count();
+                $alertasActivas = DB::table('alerta')->whereIn('estado', ['activa', 'pendiente'])->count();
+                $conflictos = DB::table('conflicto')->where('resuelto', false)->count();
+                $actividadesHoy = DB::table('actividades')->where('fecha', Carbon::today()->toDateString())->where('estado', '!=', 'cancelada')->count();
+
+                return "📊 **Resumen del Estado Operativo - Centro de Simulación InnovaLab (Sede 25 de Mayo 444)**:\n\n" .
+                       "• **Espacios Operativos:** {$espaciosDisponibles} de {$totalEspacios} laboratorios/aulas disponibles.\n" .
+                       "• **Actividades de Hoy:** {$actividadesHoy} actividades/talleres agendados.\n" .
+                       "• **Alertas de Sistema:** {$alertasActivas} alertas activas.\n" .
+                       "• **Conflictos Pendientes:** {$conflictos} incidencias de horario a resolver.\n\n" .
+                       "Podés consultar la agenda detallada de cualquier día o pedirme la lista de laboratorios libres.";
+            } catch (\Throwable $e) {
+                return "Centro de Simulación InnovaLab (Sede 25 de Mayo 444, CABA): Sistema operativo disponible.";
+            }
+        }
+
+        // 3. Clasificación de Intención: Alertas / Incidencias / Conflictos
+        if (str_contains($p, 'alerta') || str_contains($p, 'alertas') || str_contains($p, 'incidencia') || str_contains($p, 'incidencias') || str_contains($p, 'falla') || str_contains($p, 'mantenimiento') || str_contains($p, 'conflicto') || str_contains($p, 'conflictos')) {
+            try {
+                $alertas = DB::table('alerta')->whereIn('estado', ['activa', 'pendiente'])->get();
+                $conflictos = DB::table('conflicto')->where('resuelto', false)->get();
+
+                if ($alertas->isEmpty() && $conflictos->isEmpty()) {
+                    return "✅ **Sistema Sin Alertas**: No se registran incidencias ni alertas activas en este momento.";
+                }
+
+                $lista = "";
+                foreach ($alertas as $a) {
+                    $lista .= "• [{$a->tipo}] {$a->mensaje}\n";
+                }
+                foreach ($conflictos as $c) {
+                    $lista .= "• [Conflicto Horario] {$c->descripcion}\n";
+                }
+
+                return "⚠️ **Alertas e Incidencias Activas**:\n\n{$lista}";
+            } catch (\Throwable $e) {
+                return "No hay incidencias críticas reportadas actualmente.";
+            }
+        }
+
+        // 4. Clasificación de Intención: Equipamiento / Simuladores
+        if (str_contains($p, 'equipo') || str_contains($p, 'equipos') || str_contains($p, 'equipamiento') || str_contains($p, 'simulador') || str_contains($p, 'simuladores') || str_contains($p, 'recurso') || str_contains($p, 'recursos')) {
+            try {
+                $equipos = DB::table('equipamiento')->take(10)->get();
+                $lista = $equipos->map(fn($eq) => "• **{$eq->nombre}** ({$eq->categoria}) - Estado: {$eq->estado}")->implode("\n");
+                return "🤖 **Equipamiento y Simuladores Destacados**:\n\n{$lista}";
+            } catch (\Throwable $e) {
+                return "Simuladores y equipamiento médico/industrial disponibles.";
+            }
+        }
+
+        // 5. Clasificación de Intención: Actividades / Cursos / Agenda / Talleres
+        if ($fechaEspecifica || str_contains($p, 'curso') || str_contains($p, 'cursos') || str_contains($p, 'actividad') || str_contains($p, 'actividades') || str_contains($p, 'taller') || str_contains($p, 'talleres') || str_contains($p, 'agenda') || str_contains($p, 'clase') || str_contains($p, 'clases') || str_contains($p, 'programad') || str_contains($p, 'agendad')) {
+            
+            // Subcaso 5.1: Consultar TODAS las fechas o la agenda general (sin fecha específica o si pide "todas")
+            if (str_contains($p, 'toda') || str_contains($p, 'todas') || str_contains($p, 'todo') || !$fechaEspecifica) {
+                try {
+                    $actividades = DB::table('actividades')
+                        ->leftJoin('reserva_espacio', 'actividades.id', '=', 'reserva_espacio.actividad_id')
+                        ->leftJoin('espacios', 'reserva_espacio.espacio_id', '=', 'espacios.id')
+                        ->where('actividades.estado', '!=', 'cancelada')
+                        ->select(
+                            'actividades.id',
+                            'actividades.nombre',
+                            'actividades.tipo',
+                            'actividades.fecha',
+                            'actividades.hora_inicio',
+                            'actividades.hora_fin',
+                            'actividades.estado',
+                            'espacios.nombre as espacio_nombre'
+                        )
+                        ->orderBy('actividades.fecha', 'asc')
+                        ->orderBy('actividades.hora_inicio', 'asc')
+                        ->get();
+
+                    if ($actividades->isEmpty()) {
+                        return "📅 **Agenda General de Actividades**:\n\nNo hay cursos ni actividades académicas agendadas en la base de datos.";
+                    }
+
+                    $agrupadas = $actividades->groupBy('fecha');
+                    $lista = "";
+                    foreach ($agrupadas as $fechaStr => $items) {
+                        $fechaFmt = Carbon::parse($fechaStr)->format('d/m/Y');
+                        $lista .= "📅 **Agenda para el día {$fechaFmt}**:\n";
+                        foreach ($items as $act) {
+                            $sala = $act->espacio_nombre ? "📍 {$act->espacio_nombre}" : "📍 Espacio a confirmar";
+                            $inicio = substr($act->hora_inicio, 0, 5);
+                            $fin = substr($act->hora_fin, 0, 5);
+                            $lista .= "  • **{$act->nombre}** ({$act->tipo}) | ⏰ {$inicio} a {$fin} hs | {$sala}\n";
+                        }
+                        $lista .= "\n";
+                    }
+
+                    return "📅 **Agenda Completa de Actividades Agendadas** ({$actividades->count()} actividades en total):\n\n{$lista}";
+                } catch (\Throwable $e) {
+                    return "Error al consultar la agenda general de actividades.";
+                }
+            }
+
+            // Subcaso 5.2: Consultar una FECHA ESPECÍFICA (ej: "4 de diciembre", "hoy", "30/11")
+            $targetDate = $fechaEspecifica;
             $fechaFormateada = Carbon::parse($targetDate)->format('d/m/Y');
 
             try {
@@ -244,9 +331,7 @@ AGENDA DE ACTIVIDADES Y CURSOS:
                     ->get();
 
                 if ($actividades->isEmpty()) {
-                    return "📅 **Agenda para el día {$fechaFormateada}**:
-
-No hay cursos ni actividades académicas agendadas para esta fecha en el Centro de Simulación.";
+                    return "📅 **Agenda para el día {$fechaFormateada}**:\n\nNo hay cursos ni actividades académicas agendadas para esta fecha en el Centro de Simulación.";
                 }
 
                 $lista = "";
@@ -254,104 +339,19 @@ No hay cursos ni actividades académicas agendadas para esta fecha en el Centro 
                     $sala = $act->espacio_nombre ? "📍 {$act->espacio_nombre}" : "📍 Espacio a confirmar";
                     $inicio = substr($act->hora_inicio, 0, 5);
                     $fin = substr($act->hora_fin, 0, 5);
-                    $lista .= "• **{$act->nombre}** ({$act->tipo})
-  ⏰ {$inicio} a {$fin} hs | {$sala} | Estado: {$act->estado}
-
-";
+                    $lista .= "• **{$act->nombre}** ({$act->tipo})\n  ⏰ {$inicio} a {$fin} hs | {$sala} | Estado: {$act->estado}\n\n";
                 }
 
-                return "📅 **Agenda de actividades para el día {$fechaFormateada}** ({$actividades->count()} agendadas):
-
-{$lista}";
+                return "📅 **Agenda de actividades para el día {$fechaFormateada}** ({$actividades->count()} agendadas):\n\n{$lista}";
             } catch (\Throwable $e) {
                 return "Error al consultar la agenda para el día {$fechaFormateada}.";
             }
         }
 
-        // B. Consulta de Resumen Operativo del Centro
-        if (str_contains($p, 'resumen') || str_contains($p, 'estado') || str_contains($p, 'operativ') || str_contains($p, 'general') || str_contains($p, 'situacion')) {
-            try {
-                $totalEspacios = DB::table('espacios')->count();
-                $espaciosDisponibles = DB::table('espacios')->whereIn('estado', ['disponible', 'operativo'])->count();
-                $alertasActivas = DB::table('alerta')->whereIn('estado', ['activa', 'pendiente'])->count();
-                $conflictos = DB::table('conflicto')->where('resuelto', false)->count();
-                $actividadesHoy = DB::table('actividades')->where('fecha', Carbon::today()->toDateString())->where('estado', '!=', 'cancelada')->count();
-
-                return "📊 **Resumen del Estado Operativo - Centro de Simulación InnovaLab (Sede 25 de Mayo 444)**:
-
-" .
-                       "• **Espacios Operativos:** {$espaciosDisponibles} de {$totalEspacios} laboratorios/aulas disponibles.
-" .
-                       "• **Actividades de Hoy:** {$actividadesHoy} actividades/talleres agendados.
-" .
-                       "• **Alertas de Sistema:** {$alertasActivas} alertas activas.
-" .
-                       "• **Conflictos Pendientes:** {$conflictos} incidencias de horario a resolver.
-
-" .
-                       "Podés consultar la agenda detallada de cualquier día o pedirme la lista de laboratorios libres.";
-            } catch (\Throwable $e) {
-                return "Centro de Simulación InnovaLab (Sede 25 de Mayo 444, CABA): Sistema operativo disponible.";
-            }
-        }
-
-        // C. Disponibilidad de Salas / Espacios
-        if (str_contains($p, 'disponib') || str_contains($p, 'libre') || str_contains($p, 'espacio') || str_contains($p, 'sala') || str_contains($p, 'laboratorio') || str_contains($p, 'aula')) {
-            try {
-                $espacios = DB::table('espacios')->whereIn('estado', ['disponible', 'operativo'])->get();
-                if ($espacios->isEmpty()) {
-                    return "Actualmente no se registran espacios marcados como disponibles en la base de datos.";
-                }
-                $lista = $espacios->map(fn($e) => "• **{$e->nombre}** ({$e->tipo}, cap. {$e->capacidad} pers. - {$e->ubicacion})")->implode("
-");
-                return "🏫 **Espacios y Laboratorios Disponibles** ({$espacios->count()} disponibles en Sede 25 de Mayo 444):
-
-{$lista}";
-            } catch (\Throwable $e) {
-                return "Espacios de simulación operativos y disponibles para reserva.";
-            }
-        }
-
-        // D. Alertas / Incidencias
-        if (str_contains($p, 'alerta') || str_contains($p, 'incidencia') || str_contains($p, 'falla') || str_contains($p, 'mantenimiento') || str_contains($p, 'conflicto')) {
-            try {
-                $alertas = DB::table('alerta')->whereIn('estado', ['activa', 'pendiente'])->get();
-                if ($alertas->isEmpty()) {
-                    return "✅ **Sistema Sin Alertas**: No se registran incidencias ni alertas activas en este momento.";
-                }
-                $lista = $alertas->map(fn($a) => "• [{$a->tipo}] {$a->mensaje}")->implode("
-");
-                return "⚠️ **Alertas e Incidencias Activas** ({$alertas->count()} registradas):
-
-{$lista}";
-            } catch (\Throwable $e) {
-                return "No hay incidencias críticas reportadas actualmente.";
-            }
-        }
-
-        // E. Equipamiento / Simuladores
-        if (str_contains($p, 'equipo') || str_contains($p, 'equipamiento') || str_contains($p, 'simulador') || str_contains($p, 'recurso')) {
-            try {
-                $equipos = DB::table('equipamiento')->take(8)->get();
-                $lista = $equipos->map(fn($eq) => "• **{$eq->nombre}** ({$eq->categoria}) - Estado: {$eq->estado}")->implode("
-");
-                return "🤖 **Equipamiento y Simuladores Destacados**:
-
-{$lista}";
-            } catch (\Throwable $e) {
-                return "Simuladores y equipamiento médico/industrial disponibles.";
-            }
-        }
-
-        // F. Default informativo si no encuadra en ninguna regla anterior
-        return "Centro de Simulación InnovaLab (Sede 25 de Mayo 444, CABA):
-
-" .
-               "- Espacios operativos disponibles para reserva
-" .
-               "- Sistema de alertas e incidencias activo
-
-" .
+        // 6. Default informativo si no encuadra en ninguna regla
+        return "Centro de Simulación InnovaLab (Sede 25 de Mayo 444, CABA):\n\n" .
+               "- Espacios operativos disponibles para reserva\n" .
+               "- Sistema de alertas e incidencias activo\n\n" .
                "Podés preguntarme por actividades en fechas específicas (ej: '¿Qué hay el 4 de diciembre?'), disponibilidad de salas, equipamiento o un resumen operativo del centro.";
     }
 }
