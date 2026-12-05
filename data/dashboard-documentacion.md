@@ -1,32 +1,30 @@
 # Dashboard de Gestión — InnovaLab Centro de Simulación
 **Equipo:** BI, Data & IA  
 **Herramienta:** Power BI Desktop  
-**Fuente de datos:** PostgreSQL en Render (`innovalab`)
+**Archivo:** `Centro de simulación - Innovalab-dashboard-v2.pbix`
+**Versión:** 2.0  
+**Fuente de datos:** PostgreSQL en Supabase (`postgres`)
 
 ---
 
 ## Conexión a la base de datos
 
-- **Host:** `dpg-dbdm817b9u1s73a68lp0-a.oregon-postgres.render.com`
-- **Base de datos:** `innovalab`
+- **Host:** `aws-1-us-east-1.pooler.supabase.com`
+- **Base de datos:** `postgres`
 - **Puerto:** `5432`
-- **Usuario:** `innovalab_user`
-- **SSL:** Requerido
+- **Usuario:** `postgres.znxazwnuxcdaowzcvjgj`
+- **SSL:** Destildar "Cifrar conexiones"
 - **Modo de conectividad:** Importar
 
 ### Tablas cargadas
 - `public.actividades`
 - `public.alerta`
 - `public.conflicto`
-- `public.consulta_ia`
 - `public.equipamiento`
-- `public.equipamiento_reserva`
-- `public.equipo_historial`
 - `public.espacio_historial`
 - `public.espacios`
 - `public.reserva_equipamiento`
 - `public.reserva_espacio`
-- `public.reservas`
 - `public.roles`
 - `public.usuarios`
 
@@ -41,20 +39,18 @@ Todas las relaciones son **Uno a Muchos (1:*)** con dirección de filtro cruzado
 | `public espacios` | `id` | `public reserva_espacio` | `espacio_id` |
 | `public espacios` | `id` | `public espacio_historial` | `espacio_id` |
 | `public espacios` | `id` | `public equipamiento` | `espacio_habitual_id` |
+| `public espacios` | `id` | `public conflicto` | `espacio_id` |
 | `public actividades` | `id` | `public reserva_espacio` | `actividad_id` |
 | `public actividades` | `id` | `public reserva_equipamiento` | `actividad_id` |
-| `public actividades` | `id` | `public reservas` | `actividad_id` |
 | `public equipamiento` | `id` | `public reserva_equipamiento` | `equipamiento_id` |
-| `public equipamiento` | `id` | `public equipo_historial` | `equipamiento_id` |
 | `public usuarios` | `id` | `public actividades` | `responsable_id` |
-| `public usuarios` | `id` | `public consulta_ia` | `usuario_id` |
 | `public roles` | `id` | `public usuarios` | `rol_id` |
 
 ---
 
-## Medidas DAX creadas
+## Medidas DAX
 
-### Página Resumen
+### Página 1 — Resumen General
 
 ```dax
 Actividades Programadas = 
@@ -88,7 +84,7 @@ CALCULATE(
 )
 ```
 
-### Página Espacios y Equipamiento
+### Página 2 — Espacios y Equipamiento
 
 ```dax
 Horas Ocupadas = 
@@ -102,7 +98,7 @@ SUMX(
 )
 ```
 
-### Página Conflictos y Alertas
+### Página 3 — Conflictos y Alertas
 
 ```dax
 Conflictos Pendientes = 
@@ -125,15 +121,28 @@ COUNTROWS(
 
 ---
 
+## Diseño — Paleta cromática InnovaLab
+
+| Color | Hex | Uso |
+|---|---|---|
+| Azul oscuro | `#1D3343` | Fondo de páginas y tarjetas |
+| Azul medio | `#035C80` | Barras, encabezados, títulos |
+| Amarillo | `#FFCD02` | Acento — valores destacados, segundo dato |
+| Blanco | `#FFFFFF` | Texto, tercer dato en gráficos |
+
+**Tema aplicado:** colores en orden `#035C80` → `#FFCD02` → `#FFFFFF` → `#1D3343`
+
+---
+
 ## Estructura del dashboard
 
-### Página 1 — Resumen
+### Página 1 — Resumen General
 - 4 tarjetas KPI: Actividades Programadas, Espacios Disponibles, Equipamiento Fuera de Servicio, Alertas Activas
 - Gráfico de anillos: actividades por estado
 - Tabla: alertas activas (tipo, mensaje, fecha, estado)
 
 ### Página 2 — Espacios y Equipamiento
-- Gráfico de barras horizontales: reservas por espacio (de mayor a menor)
+- Gráfico de barras horizontales: reservas por espacio
 - Gráfico de barras apiladas: espacios por tipo y estado
 - Gráfico de barras apiladas: equipamiento por categoría y estado
 - Tabla: espacios con horas ocupadas (nombre, tipo, capacidad, estado, horas)
@@ -142,10 +151,18 @@ COUNTROWS(
 - Tarjeta: conflictos pendientes
 - Tarjeta: actividades sin espacio asignado
 - Gráfico de anillos: conflictos por tipo
-- Tabla: detalle de conflictos pendientes (tipo, descripción, fecha, resuelto)
+- Tabla: detalle de conflictos pendientes
 - Gráfico de barras: alertas por tipo y estado
 
 ---
 
-*Archivo: `innovalab-dashboard-sprint3.pbix`*  
+## Notas de la versión 2.0
+- Migración de Render (SQLite) a Supabase (PostgreSQL)
+- Base de datos repoblada con espacios reales del Centro (Pisos 2, 3 y 4 — Sede 25 de Mayo 444)
+- Todos los valores normalizados a minúscula en la base
+- Paleta cromática oficial de InnovaLab aplicada
+- Relación `conflicto → espacios` corregida (dirección invertida respecto a v1)
+
+---
+
 *Equipo BI, Data & IA — InnovaLab*
