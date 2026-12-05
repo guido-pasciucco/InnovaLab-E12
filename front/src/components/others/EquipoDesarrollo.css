@@ -1,0 +1,679 @@
+
+/* =========================================
+   BOTÓN FLOTANTE
+========================================= */
+
+.btn-equipo-desarrollo {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 1030;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 9px 16px;
+  border: 1px solid #1d3343;
+  border-radius: 50px;
+
+  background-color: #1d3343;
+  color: #fff;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+  transition: all 0.2s ease;
+}
+
+.btn-equipo-desarrollo:hover {
+  background-color: #29485e;
+  border-color: #29485e;
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+.btn-equipo-desarrollo:active {
+  background-color: #192d3b !important;
+  border-color: #192d3b !important;
+}
+
+/* =========================================
+   BACKDROP DEL MODAL
+========================================= */
+
+.equipo-backdrop {
+  background: rgba(10, 20, 30, 0.65);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+
+.equipo-backdrop.show {
+  opacity: 1;
+}
+
+/* =========================================
+   MODAL PRINCIPAL
+========================================= */
+
+.equipo-modal {
+  max-width: 1500px;
+  width: 96%;
+}
+
+.equipo-modal .modal-content {
+  position: relative;
+  background: #1d3343;
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.equipo-modal .modal-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.equipo-modal .modal-title {
+  display: flex;
+  align-items: center;
+  font-size: 19px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.equipo-modal .modal-title svg {
+  color: #8bc8f2;
+}
+
+.equipo-modal .btn-close {
+  filter: invert(1);
+  opacity: 0.75;
+}
+
+.equipo-modal .btn-close:hover {
+  opacity: 1;
+}
+
+.equipo-modal .modal-body {
+  position: relative;
+  padding: 22px;
+}
+
+/* =========================================
+   ENCABEZADO
+========================================= */
+
+.equipo-modal-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.equipo-subtitulo {
+  color: #b0bec9;
+  font-size: 14px;
+  margin-bottom: 22px;
+}
+
+/* =========================================
+   BOTÓN VOLVER
+========================================= */
+
+.btn-volver-equipo {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+
+  background: #29485e;
+  color: #fff;
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-volver-equipo:hover {
+  background: #3a6079;
+}
+
+/* =========================================
+   GRID DE ÁREAS
+========================================= */
+
+.equipo-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 15px;
+}
+
+/* =========================================
+   TARJETAS
+========================================= */
+
+.equipo-card {
+  min-width: 0;
+  min-height: 325px;
+  padding: 19px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  background: #243d50;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 18px;
+
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.equipo-card:hover {
+  border-color: rgba(139, 200, 242, 0.35);
+  transform: translateY(-2px);
+}
+
+.equipo-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.equipo-icono {
+  width: 43px;
+  height: 43px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #192d3b;
+  border: 1px solid rgba(93, 173, 226, 0.25);
+  border-radius: 12px;
+
+  color: #8bc8f2;
+}
+
+.equipo-etiqueta {
+  padding: 5px 9px;
+  border-radius: 20px;
+
+  background: rgba(93, 173, 226, 0.12);
+  color: #8bc8f2;
+
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.equipo-titulo {
+  margin: 0;
+  color: #f8fafc;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.equipo-descripcion {
+  margin: 2px 0 12px;
+  color: #b0bec9;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+/* =========================================
+   INTEGRANTES
+========================================= */
+
+.equipo-integrantes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  margin-top: auto;
+  padding-top: 11px;
+  border-top: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.equipo-integrante {
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 10px;
+
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+
+  background: #192d3b;
+  color: #d6e0e8;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.equipo-integrante:hover {
+  background: #29485e;
+  border-color: #5dade2;
+  color: #fff;
+  transform: translateX(3px);
+}
+
+.equipo-integrante:focus-visible {
+  outline: 2px solid #8bc8f2;
+  outline-offset: 2px;
+}
+
+.integrante-punto {
+  color: #8bc8f2;
+  font-size: 9px;
+}
+
+.integrante-destacado {
+  background: rgba(93, 173, 226, 0.12);
+  border-color: rgba(93, 173, 226, 0.35);
+  color: #8bc8f2;
+}
+
+/* =========================================
+   DIFUMINADO DEL MODAL PRINCIPAL
+========================================= */
+
+.equipo-vista {
+  transition: filter 0.25s ease, opacity 0.25s ease;
+}
+
+.equipo-vista-difuminada {
+  filter: blur(5px);
+  opacity: 0.35;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* =========================================
+   CAPA DEL PERFIL
+========================================= */
+
+.perfil-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+
+  background: rgba(10, 20, 30, 0.30);
+  animation: aparecerPerfil 0.2s ease;
+}
+
+.perfil-tarjeta {
+  width: 100%;
+  max-width: 480px;
+  max-height: 100%;
+  overflow-y: auto;
+
+  padding: 28px;
+
+  background: #1d3343;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 18px;
+
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.35);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* =========================================
+   ANIMACIÓN
+========================================= */
+
+@keyframes aparecerPerfil {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================
+   AVATAR Y DATOS DEL PERFIL
+========================================= */
+
+.perfil-avatar {
+  width: 85px;
+  height: 85px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+  background: #29485e;
+  color: #8bc8f2;
+
+  margin-bottom: 18px;
+}
+
+.perfil-tarjeta h4 {
+  color: #f8fafc;
+  font-size: 21px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.perfil-rol {
+  color: #8bc8f2;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.perfil-datos {
+  width: 100%;
+  text-align: left;
+  margin-top: 25px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.perfil-datos div {
+  padding: 14px;
+  border-radius: 12px;
+
+  background: #243d50;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.perfil-datos span {
+  display: block;
+  color: #8bc8f2;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 7px;
+}
+
+.perfil-datos strong,
+.perfil-datos p {
+  color: #e2e8f0;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* =========================================
+   CONTACTO
+========================================= */
+
+.perfil-contacto {
+  width: 100%;
+  margin-top: 22px;
+  padding-top: 18px;
+
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.perfil-contacto h6 {
+  color: #8bc8f2;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+  text-align: left;
+}
+
+.perfil-contacto a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 11px 13px;
+  border-radius: 10px;
+
+  background: #243d50;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+
+  color: #e2e8f0;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+
+  transition: all 0.2s ease;
+}
+
+.perfil-contacto a:hover {
+  background: #29485e;
+  border-color: #8bc8f2;
+  color: #fff;
+}
+
+.perfil-contacto a svg {
+  color: #8bc8f2;
+  font-size: 17px;
+}
+
+.perfil-sin-contacto {
+  color: #b0bec9;
+  font-size: 12px;
+  text-align: left;
+  margin: 0;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 1200px) {
+  .equipo-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .equipo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .equipo-card {
+    min-height: 300px;
+  }
+
+  .equipo-modal .modal-body {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 500px) {
+  .equipo-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .equipo-card {
+    min-height: auto;
+  }
+
+  .equipo-modal {
+    width: 94%;
+    margin: 10px auto;
+  }
+
+  .equipo-modal .modal-header {
+    padding: 16px;
+  }
+
+  .equipo-modal .modal-title {
+    font-size: 16px;
+  }
+
+  .perfil-overlay {
+    padding: 10px;
+  }
+
+  .perfil-tarjeta {
+    padding: 20px;
+  }
+
+  .btn-equipo-desarrollo {
+    bottom: 14px;
+    right: 14px;
+    padding: 9px 13px;
+    font-size: 12px;
+  }
+}
+
+
+
+/* El modal permite que el perfil sobresalga */
+.equipo-modal .modal-content {
+  overflow: visible;
+}
+
+.equipo-modal .modal-body {
+  position: relative;
+  overflow: visible;
+}
+
+/* Capa del perfil */
+.perfil-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+  overflow: visible;
+}
+
+/* Tarjeta individual */
+.perfil-tarjeta {
+  width: 100%;
+  max-width: 520px;
+
+  min-height: 650px;
+  height: auto;
+  max-height: none;
+
+  overflow: visible;
+
+  padding: 35px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  background: #1d3343;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 18px;
+
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.35);
+}
+
+/* Pantallas pequeñas */
+@media (max-width: 500px) {
+  .perfil-overlay {
+    position: relative;
+    padding: 10px;
+  }
+
+  .perfil-tarjeta {
+    min-height: auto;
+    padding: 22px;
+  }
+}
+
+
+.perfil-tarjeta .btn-volver-equipo {
+  align-self: flex-start;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 8px 13px;
+  margin-bottom: 22px;
+
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+
+  background: #29485e;
+  color: #fff;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.perfil-tarjeta .btn-volver-equipo:hover {
+  background: #3a6079;
+  border-color: #8bc8f2;
+}
+
+
+.perfil-tarjeta .btn-volver-equipo {
+  align-self: flex-start;
+
+  width: 38px;
+  height: 38px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin-bottom: 22px;
+  padding: 0;
+
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+
+  background: #29485e;
+  color: #fff;
+  font-size: 17px;
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.perfil-tarjeta .btn-volver-equipo:hover {
+  background: #3a6079;
+  border-color: #8bc8f2;
+  transform: translateX(-3px);
+}

@@ -10,16 +10,14 @@ class ActividadResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->id,
-            'nombre' => $this->nombre,
-            'tipo' => $this->tipo,
-            'descripcion' => $this->descripcion,
-            'cantidad_alumnos' => $this->cantidad_alumnos,
-            'estado' => $this->estado,
-            'docente' => new UserResource($this->whenLoaded('docente')),
-            'reservas' => ReservaResource::collection($this->whenLoaded('reservas')),
-            'created_at' => $this->created_at?->toIso8601String(),
-            'updated_at' => $this->updated_at?->toIso8601String(),
+            'id'                      => $this->id,
+            'nombre'                  => $this->nombre,
+            'tipo'                    => $this->tipo,
+            'descripcion'             => $this->descripcion ?? '-',
+            'participantes_estimados' => $this->participantes_estimados ?? $this->cantidad_alumnos ?? 0,
+            'estado'                  => $this->estado,
+            'created_at'              => $this->created_at?->toIso8601String(),
+            'updated_at'              => $this->updated_at?->toIso8601String(),
         ];
     }
 }

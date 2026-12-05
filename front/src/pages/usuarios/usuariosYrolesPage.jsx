@@ -161,6 +161,7 @@ export default function UsuariosYRolesPage() {
           setDataEliminar(dato)
           console.log(dato.id)
         }}
+        
       />{' '}
       {/* modal al tocar boton */}
       <PostPutModal

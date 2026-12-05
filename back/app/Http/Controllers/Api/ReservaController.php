@@ -39,7 +39,7 @@ class ReservaController extends Controller
             $query->whereDate('fecha_hora_inicio', $request->query('fecha'));
         }
 
-        $reservas = $query->with(['espacio', 'actividad.docente', 'equipamientos', 'solicitante'])->get();
+        $reservas = $query->with(['espacio', 'actividad', 'equipamientos', 'solicitante'])->get();
 
         return response()->json([
             'data' => ReservaResource::collection($reservas)
@@ -50,6 +50,16 @@ class ReservaController extends Controller
     {
         $data = $request->validated();
         $equipamientoIds = $data['equipamiento_ids'] ?? [];
+
+        // Normalización explícita de estado para reserva
+        if (isset($data['estado'])) {
+            $est = strtolower(trim($data['estado']));
+            if (in_array($est, ['programada', 'planificada', 'activa', 'aprobada'])) {
+                $data['estado'] = 'confirmada';
+            }
+        } else {
+            $data['estado'] = 'confirmada';
+        }
 
         // Validar disponibilidad sin solapamiento
         $validacion = $this->conflictService->verificarDisponibilidad(
@@ -67,8 +77,7 @@ class ReservaController extends Controller
             ], 422);
         }
 
-        $data['usuario_solicitante_id'] = $request->user()->id;
-        $data['estado'] = $data['estado'] ?? 'confirmada';
+        $data['usuario_solicitante_id'] = $request->user()?->id ?? 1;
 
         $reserva = Reserva::create($data);
 
@@ -84,7 +93,7 @@ class ReservaController extends Controller
 
     public function show($id): JsonResponse
     {
-        $reserva = Reserva::with(['espacio', 'actividad.docente', 'equipamientos', 'solicitante', 'conflictos'])->findOrFail($id);
+        $reserva = Reserva::with(['espacio', 'actividad', 'equipamientos', 'solicitante'])->findOrFail($id);
 
         return response()->json([
             'data' => new ReservaResource($reserva)
@@ -96,6 +105,20 @@ class ReservaController extends Controller
         $reserva = Reserva::findOrFail($id);
         $data = $request->validated();
         $equipamientoIds = $data['equipamiento_ids'] ?? [];
+
+        // Normalización explícita de estado
+        if (isset($data['estado'])) {
+            $est = strtolower(trim($data['estado']));
+            if (in_array($est, ['programada', 'planificada', 'activa', 'aprobada'])) {
+                $data['estado'] = 'confirmada';
+            }
+        }
+
+        // Regla de reactivación automática:
+        // Si la reserva estaba cancelada y se edita sin enviar explícitamente un nuevo 'estado', reactivar a 'confirmada'
+        if ($reserva->estado === 'cancelada' && !isset($data['estado'])) {
+            $data['estado'] = 'confirmada';
+        }
 
         // Validar disponibilidad ignorando la reserva actual
         $validacion = $this->conflictService->verificarDisponibilidad(

@@ -1,22 +1,21 @@
 import Search from '../../components/others/search.jsx'
 import GenericSelect from '../../components/others/select.jsx'
-import { Table } from 'react-bootstrap'
+import { Table, Modal, Button, Form, Spinner, Pagination } from 'react-bootstrap'
 import { useContext, useEffect, useState } from 'react'
 import { AuthContext } from '../../context/AuthContext.jsx'
 import {
   getEquipamientoApi,
   getEspaciosApi,
   postEquipamientoApi,
+  putEquipamientoApi,
   deleteEquipamientoApi,
 } from '../../services/apiRoutes.js'
-import { Modal, Button, Form, Alert } from 'react-bootstrap'
 import { toast } from 'react-toastify'
-import { Spinner } from 'react-bootstrap'
 import SelectedBadge from '../../components/badges/SelectedBadge.jsx'
 import MyModal from '../../components/modals/MyModal.jsx'
 import { Link } from 'react-router-dom'
 import { PlusCircle } from 'react-bootstrap-icons'
-import { BsSave, BsTrash, BsEye } from 'react-icons/bs'
+import { BsSave, BsTrash, BsEye, BsSave2, BsPen } from 'react-icons/bs'
 import PageHelmet from '../../helmet/PageHelmet.jsx'
 import AlertInfo from '../../components/alerts/AlertInfo.jsx'
 
@@ -32,6 +31,7 @@ export default function ListadoEquipamientoPage() {
   const { getTokken } = useContext(AuthContext)
   const [showModal, setShowModal] = useState(false)
   const [idParaEliminar, setIdParaEliminar] = useState(null)
+  const [showModalPut, setShowModalPut] = useState(false)
 
   const resultadosFiltrados = datosAPI.filter((item) => {
     console.log(
@@ -48,46 +48,87 @@ export default function ListadoEquipamientoPage() {
     const estadoFormateadoSelect = terminoBusquedaEstado
       .toLowerCase()
       .trim()
-      .replace(/ /g, '_')
+      .replace(/ /g, '_');
 
     const coincideEstado =
       terminoBusquedaEstado === ''
         ? true
-        : item.estado?.toLowerCase().trim() === estadoFormateadoSelect
+        : item.estado?.toLowerCase().trim() === estadoFormateadoSelect;
 
     const coincideMovilidad =
       terminoBusquedaMovilidad === ''
         ? true
         : item.tipo_movilidad?.toLowerCase().trim() ===
-          terminoBusquedaMovilidad.toLowerCase().trim()
+        terminoBusquedaMovilidad.toLowerCase().trim();
 
-    return coincideNombre && coincideEstado && coincideMovilidad
+    return coincideNombre && coincideEstado && coincideMovilidad;
   })
+
+  const extraerLista = (res) => {
+    const payload = res?.data?.data ?? res?.data ?? res;
+    return Array.isArray(payload) ? payload : [];
+  }
 
   const getData = async () => {
     try {
       setShowSpinner(true)
-      const res = await getEquipamientoApi(getTokken())
-      const res2 = await getEspaciosApi(getTokken())
-      setDatosAPI(res.data.data)
-      setEspaciosApi(res2.data.data)
-      console.log('Equipos: ',datosAPI)
+      const [resEquipamiento, espaciosRes] = await Promise.all([
+        getEquipamientoApi(getTokken()),
+        getEspaciosApi(getTokken()),
+      ])
+
+      const equipos = extraerLista(resEquipamiento);
+      const espacios = extraerLista(espaciosRes);
+
+      setDatosAPI(equipos);
+      setEspaciosApi(espacios);
+      console.log('Equipos: ', equipos);
     } catch (err) {
-      console.log('Error al cargar datos:', err)
+      console.log('Error al cargar datos:', err);
+      setDatosAPI([]);
+      setEspaciosApi([]);
     } finally {
-      setShowSpinner(false)
+      setShowSpinner(false);
     }
   }
 
-  const { getTypeAndToken } = useContext(AuthContext)
-  const { token_type, access_token } = getTypeAndToken()
+  const [paginaActual, setPaginaActual] = useState(1);
+  const registrosPorPagina = 10;
+  const totalPaginas = Math.max(
+    1,
+    Math.ceil(resultadosFiltrados.length / registrosPorPagina)
+  )
+  // Si cambian los filtros o se reducen los resultados, vuelve a una página válida
+  useEffect(() => {
+    setPaginaActual(1)
+  }, [terminoBusqueda, terminoBusquedaEstado, terminoBusquedaMovilidad])
 
   useEffect(() => {
-    getData()
+    setPaginaActual((pagina) => Math.min(pagina, totalPaginas))
+  }, [totalPaginas])
+
+  const indiceInicial = (paginaActual - 1) * registrosPorPagina
+  const datosPaginados = resultadosFiltrados.slice(
+    indiceInicial,
+    indiceInicial + registrosPorPagina
+  )
+
+
+  const { getTypeAndToken } = useContext(AuthContext);
+  const { token_type, access_token } = getTypeAndToken();
+
+  useEffect(() => {
+    getData();
   }, [])
 
   const handleClose = () => setShow(false)
-  const handleShow = () => setShow(true)
+
+  // Al abrir el modal de crear, limpia el formulario:
+  const handleShow = () => {
+    setFormData(estadoInicial)
+    setShow(true)
+  }
+
   const fueraDeServicio = datosAPI.filter(
     (data) => data.estado === 'fuera_de_servicio',
   ).length
@@ -102,7 +143,7 @@ export default function ListadoEquipamientoPage() {
     nombre: '',
     categoria: '',
     tipo_movilidad: '',
-    cantidad: '',
+    numero_identificacion: '',
     espacio_habitual_id: '',
     espacio_actual_id: '',
     estado: '',
@@ -150,6 +191,50 @@ export default function ListadoEquipamientoPage() {
       console.error('Error al eliminar:', error)
       alert('No se pudo eliminar el elemento.')
     }
+  }
+
+  const handleSubmitEdit = async (e) => {
+    e.preventDefault()
+    try {
+      setShowSpinner(true)
+
+      const payload = {
+        nombre: formData.nombre,
+        categoria: formData.categoria,
+        tipo_movilidad: formData.tipo_movilidad,
+        numero_identificacion:
+          formData.numero_identificacion?.trim() === ''
+            ? null
+            : String(formData.numero_identificacion).trim(),
+        estado: formData.estado,
+        espacio_habitual_id: formData.espacio_habitual_id,
+        espacio_actual_id: formData.espacio_actual_id,
+      }
+
+      await putEquipamientoApi(formData.id, getTokken(), payload)
+      toast.success('Elemento modificado correctamente')
+      setShowModalPut(false)
+      await getData()
+    } catch (err) {
+      console.log(err)
+      toast.error('Error al modificar el elemento')
+    } finally {
+      setShowSpinner(false)
+    }
+  }
+
+  const handleEditar = (data) => {
+    setFormData({
+      id: data.id,
+      nombre: data.nombre ?? '',
+      categoria: data.categoria ?? '',
+      tipo_movilidad: data.tipo_movilidad ?? '',
+      numero_identificacion: data.numero_identificacion ?? '',
+      estado: data.estado ?? '',
+      espacio_habitual_id: data.espacio_habitual_id ?? '',
+      espacio_actual_id: data.espacio_actual_id ?? '',
+    })
+    setShowModalPut(true)
   }
 
   return (
@@ -207,11 +292,11 @@ export default function ListadoEquipamientoPage() {
                 text="Estado"
                 opciones={[
                   'Disponible',
-                  'En uso',
-                  'Confirmado',
-                  'Borrador',
+                  // 'En uso',
+                  // 'Confirmado',
+                  // 'Borrador',
                   'Fuera de servicio',
-                  'En mantenimiento',
+                  'Mantenimiento',
                 ]}
                 onChange={(e) => setTerminoBusquedaEstado(e.target.value)}
               />
@@ -234,29 +319,29 @@ export default function ListadoEquipamientoPage() {
                 <th>Nombre</th>
                 <th>Categoría</th>
                 <th>Movilidad</th>
-                <th>Cantidad</th>
+                <th>Nro.de Identificación</th>
                 <th>Espacio</th>
                 <th>Estado</th>
-                <th></th>
+                <th>Acciones</th>
               </tr>
             </thead>
             <tbody>
-              {resultadosFiltrados.length === 0 ? (
+              {datosPaginados.length === 0 ? (
                 /* Si ya cargó pero la búsqueda no arrojó resultados */
                 <tr>
-                  <td colSpan="7" className="text-center text-muted py-4">
+                  <td colSpan="8" className="text-center text-muted py-4">
                     No se encontraron equipos que coincidan con la búsqueda.
                   </td>
                 </tr>
               ) : (
                 /* Si ya cargó y hay resultados, hacemos el .map() */
-                resultadosFiltrados.map((sim, i) => (
-                  <tr key={sim.id || i}>
+                datosPaginados.map((sim, i) => (
+                  <tr key={sim.id ?? i}>
                     <td>{sim.id}</td>
                     <td>{sim.nombre}</td>
                     <td>{sim.categoria}</td>
                     <td>{sim.tipo_movilidad}</td>
-                    <td>{sim.cantidad}</td>
+                    <td>{sim.numero_identificacion}</td>
                     <td>{sim.espacio_habitual_id}</td>
                     <td
                       style={{
@@ -279,6 +364,14 @@ export default function ListadoEquipamientoPage() {
                           <BsTrash />
                           Eliminar
                         </Button>
+                        <Button
+                          variant="link"
+                          className="text-decoration-none"
+                          onClick={() => handleEditar(sim)}
+                        >
+                          <BsPen />
+                          Editar
+                        </Button>
                       </div>
                     </td>
                   </tr>
@@ -291,6 +384,39 @@ export default function ListadoEquipamientoPage() {
           Fijo: Permanece en su espacio. Trasladable: Se reserva con la
           actividad y puede usarse en otros espacios
         </p> */}
+
+        {/* PAGINACIÓN */}
+        {totalPaginas > 1 && (
+          <div className="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 mt-3">
+            <small className="text-muted">
+              Mostrando {indiceInicial + 1}-
+              {Math.min(indiceInicial + registrosPorPagina, datosPaginados.length)} de{" "}
+              {datosPaginados.length} registros
+            </small>
+
+            <Pagination className="mb-0">
+              <Pagination.Prev
+                disabled={paginaActual === 1}
+                onClick={() => setPaginaActual((prev) => prev - 1)}
+              />
+
+              {Array.from({ length: totalPaginas }, (_, index) => (
+                <Pagination.Item
+                  key={index + 1}
+                  active={paginaActual === index + 1}
+                  onClick={() => setPaginaActual(index + 1)}
+                >
+                  {index + 1}
+                </Pagination.Item>
+              ))}
+
+              <Pagination.Next
+                disabled={paginaActual === totalPaginas}
+                onClick={() => setPaginaActual((prev) => prev + 1)}
+              />
+            </Pagination>
+          </div>
+        )}
       </div>
       {/* modal del post */}
       <Modal show={show} onHide={handleClose}>
@@ -310,7 +436,7 @@ export default function ListadoEquipamientoPage() {
               />
             </Form.Group>
 
-            <Form.Group className="mb-3" controlId="formDescripcion">
+            <Form.Group className="mb-3" controlId="formCategoria">
               <Form.Label>Categoría</Form.Label>
               <Form.Control
                 type="text"
@@ -321,7 +447,7 @@ export default function ListadoEquipamientoPage() {
               />
             </Form.Group>
 
-            <Form.Group className="mb-3" controlId="formDescripcion">
+            <Form.Group className="mb-3" controlId="formTipoMovilidad">
               <Form.Label>Tipo</Form.Label>
               <Form.Control
                 type="text"
@@ -333,11 +459,11 @@ export default function ListadoEquipamientoPage() {
             </Form.Group>
 
             <Form.Group>
-              <Form.Label>Cantidad</Form.Label>
+              <Form.Label>Nro.de Identificación</Form.Label>
               <Form.Control
-                type="number"
-                name="cantidad"
-                value={formData.cantidad ?? ''}
+                type="text"
+                name="numero_identificacion"
+                value={formData.numero_identificacion ?? ''}
                 onChange={handleChange}
               />
             </Form.Group>
@@ -400,6 +526,7 @@ export default function ListadoEquipamientoPage() {
           </Form>
         </Modal.Body>
       </Modal>
+
       {/* Modal delete equipos */}
       <MyModal
         mostrar={showModal}
@@ -408,6 +535,117 @@ export default function ListadoEquipamientoPage() {
         handleConfirm={handleEliminar}
         handleCancel={() => setShowModal(false)}
       />
+
+      {/* modal del put */}
+      <Modal show={showModalPut} onHide={() => setShowModalPut(false)}>
+        <Modal.Header closeButton>
+          <Modal.Title>Modificar Equipamiento</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <Form onSubmit={handleSubmitEdit}>
+            <Form.Group className="mb-3" controlId="editNombre">
+              <Form.Label>Nombre</Form.Label>
+              <Form.Control
+                type="text"
+                name="nombre"
+                value={formData.nombre ?? ''}
+                onChange={handleChange}
+                required
+              />
+            </Form.Group>
+
+            <Form.Group className="mb-3" controlId="editCategoria">
+              <Form.Label>Categoría</Form.Label>
+              <Form.Control
+                type="text"
+                name="categoria"
+                value={formData.categoria ?? ''}
+                onChange={handleChange}
+                required
+              />
+            </Form.Group>
+
+            <Form.Group className="mb-3" controlId="editMovilidad">
+              <Form.Label>Tipo de movilidad</Form.Label>
+              <Form.Control
+                type="text"
+                name="tipo_movilidad"
+                value={formData.tipo_movilidad ?? ''}
+                onChange={handleChange}
+                required
+              />
+            </Form.Group>
+
+            <Form.Group className="mb-3" controlId="editNumero_identificacion">
+              <Form.Label>Nro.de Identificación</Form.Label>
+              <Form.Control
+                type="text"
+                name="numero_identificacion"
+                value={formData.numero_identificacion ?? ''}
+                onChange={handleChange}
+              />
+            </Form.Group>
+
+            <Form.Group className="mb-3" controlId="editEstado">
+              <Form.Label>Estado</Form.Label>
+              <Form.Select
+                name="estado"
+                value={formData.estado ?? ''}
+                onChange={handleChange}
+              >
+                <option value="">Seleccione...</option>
+                <option value="disponible">Disponible</option>
+                <option value="mantenimiento">Mantenimiento</option>
+                <option value="fuera_de_servicio">Fuera de servicio</option>
+              </Form.Select>
+            </Form.Group>
+
+            <Form.Group className="mb-3" controlId="editEspacioHabitual">
+              <Form.Label>Ubicación habitual</Form.Label>
+              <Form.Select
+                name="espacio_habitual_id"
+                value={formData.espacio_habitual_id ?? ''}
+                onChange={handleChange}
+                required
+              >
+                <option value="">Seleccione un espacio...</option>
+                {espaciosApi.map((espacio) => (
+                  <option key={espacio.id} value={espacio.id}>
+                    {espacio.nombre}
+                  </option>
+                ))}
+              </Form.Select>
+            </Form.Group>
+
+            <Form.Group className="mb-3" controlId="editEspacioActual">
+              <Form.Label>Ubicación actual</Form.Label>
+              <Form.Select
+                name="espacio_actual_id"
+                value={formData.espacio_actual_id ?? ''}
+                onChange={handleChange}
+                required
+              >
+                <option value="">Seleccione un espacio...</option>
+                {espaciosApi.map((espacio) => (
+                  <option key={espacio.id} value={espacio.id}>
+                    {espacio.nombre}
+                  </option>
+                ))}
+              </Form.Select>
+            </Form.Group>
+
+            <div className="d-flex justify-content-end gap-2">
+              <Button variant="secondary" onClick={() => setShowModalPut(false)}>
+                Cancelar
+              </Button>
+              <Button variant="primary" type="submit">
+                <BsSave2 className="me-1" />
+                Guardar
+              </Button>
+            </div>
+          </Form>
+        </Modal.Body>
+      </Modal>
     </>
   )
 }

@@ -174,6 +174,20 @@ export const postEquipamientoApi = async (data, token) => {
   }
 }
 
+export const putEquipamientoApi = async (id, token, data) => {
+  try {
+    const res = await api.put(`${EQUIPAMIENTO_ROUTE}/${id}`, data, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+    return res
+  } catch (err) {
+    console.log('error', err.response?.data)
+    throw err
+  }
+}
+
 export const deleteEquipamientoApi = async (id, token) => {
   try {
     const res = await api.delete(`${EQUIPAMIENTO_ROUTE}/${id}`, {
@@ -234,11 +248,27 @@ export const getActividades = async (token) => {
     },
   })
 
-  return res;
+  return res
 }
 
 export const postActividades = async (token, data) => {
   return await api.post(GESTION_DE_ACTIVIDADES, data, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+}
+
+export const deleteActividades = async (token, id) => {
+  return await api.delete(`${GESTION_DE_ACTIVIDADES}/${id}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+}
+
+export const putActividades = async (token, id, data) => {
+  return await api.put(`${GESTION_DE_ACTIVIDADES}/${id}`, data, {
     headers: {
       Authorization: `Bearer ${token}`,
     },
@@ -254,7 +284,17 @@ export const getAlertas = async (token) => {
       Authorization: `Bearer ${token}`,
     },
   })
-  return res.data;
+  return res.data
+}
+
+const ALERTA_RESUELTA = `/api/v1/alertas/{id}/resolver`
+export const resolverAlerta = async (id, token) => {
+  const res = await api.put(`${API_BASE}/api/v1/alertas/${id}/resolver`, null, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+  return res
 }
 
 // modulo IA
@@ -271,7 +311,7 @@ export const postChatIa = async (token, pregunta) => {
     },
   )
 
-  return res.data;
+  return res.data
 }
 
 //gestión de reservas
@@ -283,7 +323,7 @@ export const getReservas = async (token) => {
       Authorization: `Bearer ${token}`,
     },
   })
-  return res;
+  return res
 }
 
 export const postReserva = async (token, data) => {
@@ -293,7 +333,7 @@ export const postReserva = async (token, data) => {
         Authorization: `Bearer ${token}`,
       },
     })
-    return res;
+    return res
   } catch (err) {
     console.log('error', err.response?.data)
     throw err
@@ -306,8 +346,8 @@ export const actualizarReserva = async (token, id, data) => {
       headers: {
         Authorization: `Bearer ${token}`,
       },
-    });
-    return res;
+    })
+    return res
   } catch (err) {
     console.log('error', err.response?.data)
     throw err

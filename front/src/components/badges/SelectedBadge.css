@@ -1,0 +1,45 @@
+.selected-badge-pill {
+  border-radius: 50rem;
+  font-weight: 500;
+  font-size: 0.85rem;
+  padding: 0.28rem 0.7rem;
+  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* Azul -> Programada */
+.badge-tono-programada {
+  background-color: #dcebff;
+  color: #1446a0;
+  border-color: #b6d2ff;
+}
+
+/* Verde -> Disponible / Confirmada / Resuelta / En curso / Activo */
+.badge-tono-exito {
+  background-color: #dcfce7;
+  color: #146c2e;
+  border-color: #b7f0c8;
+}
+
+/* Rojo -> Cancelada / Fuera de servicio / Inactivo */
+.badge-tono-peligro {
+  background-color: #fde2e4;
+  color: #9b1c24;
+  border-color: #f9c2c6;
+}
+
+/* Gris -> Finalizada */
+.badge-tono-finalizada {
+  background-color: #e9ecef;
+  color: #495057;
+  border-color: #ced4da;
+}
+
+/* Ámbar/amarillo suave -> Fallback / Pendiente / Sin mapear */
+.badge-tono-aviso {
+  background-color: #fef3c7;
+  color: #92400e;
+  border-color: #fde68a;
+}

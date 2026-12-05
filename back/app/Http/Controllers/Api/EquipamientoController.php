@@ -9,11 +9,13 @@ use App\Models\Equipamiento;
 use App\Models\EquipoHistorial;
 use App\Models\Alerta;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Schema;
 
 class EquipamientoController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(Request $request): AnonymousResourceCollection
     {
         $query = Equipamiento::query();
 
@@ -33,7 +35,7 @@ class EquipamientoController extends Controller
             $espacioId = $request->query('espacio_id');
             $query->where(function ($q) use ($espacioId) {
                 $q->where('espacio_habitual_id', $espacioId);
-                if (in_array('espacio_actual_id', (new Equipamiento)->getFillable())) {
+                if (Schema::hasColumn('equipamiento', 'espacio_actual_id')) {
                     $q->orWhere('espacio_actual_id', $espacioId);
                 }
             });
@@ -41,35 +43,38 @@ class EquipamientoController extends Controller
 
         if ($request->has('search')) {
             $search = $request->query('search');
-            $query->where('nombre', 'like', "%{$search}%");
+            $query->where(function ($q) use ($search) {
+                $q->where('nombre', 'like', "%{$search}%");
+                if (Schema::hasColumn('equipamiento', 'numero_identificacion')) {
+                    $q->orWhere('numero_identificacion', 'like', "%{$search}%");
+                }
+            });
         }
 
         $equipamientos = $query->with(['espacioHabitual'])->get();
 
-        return response()->json([
-            'data' => EquipamientoResource::collection($equipamientos)
-        ]);
+        return EquipamientoResource::collection($equipamientos);
     }
 
     public function store(EquipamientoRequest $request): JsonResponse
     {
         $data = $request->validated();
 
+        if (!isset($data['espacio_actual_id']) && isset($data['espacio_habitual_id'])) {
+            $data['espacio_actual_id'] = $data['espacio_habitual_id'];
+        }
+
         $equipamiento = Equipamiento::create($data);
 
-        return response()->json([
-            'message' => 'Equipamiento creado correctamente',
-            'data' => new EquipamientoResource($equipamiento->load(['espacioHabitual']))
-        ], 201);
+        return (new EquipamientoResource($equipamiento->load(['espacioHabitual'])))
+            ->response()
+            ->setStatusCode(201);
     }
 
     public function show(Equipamiento $equipamiento): JsonResponse
     {
         $equipamiento->load(['espacioHabitual', 'historial']);
-
-        return response()->json([
-            'data' => new EquipamientoResource($equipamiento)
-        ]);
+        return response()->json(new EquipamientoResource($equipamiento));
     }
 
     public function update(EquipamientoRequest $request, Equipamiento $equipamiento): JsonResponse
@@ -84,24 +89,21 @@ class EquipamientoController extends Controller
             EquipoHistorial::create([
                 'equipamiento_id' => $equipamiento->id,
                 'estado'          => $nuevoEstado,
+                'espacio_id'      => $equipamiento->espacio_actual_id ?? $equipamiento->espacio_habitual_id,
+                'ubicacion_texto' => $equipamiento->espacioHabitual?->nombre ?? 'Sin espacio asignado',
                 'fecha_inicio'    => now(),
                 'motivo'          => $request->input('motivo', 'Cambio de estado desde API'),
             ]);
 
             if ($nuevoEstado === 'disponible') {
-                Alerta::where(function($q) use ($equipamiento) {
-                    $q->where('equipamiento_id', $equipamiento->id)
-                      ->orWhere(function($q2) use ($equipamiento) {
-                          $q2->where('referencia_tipo', 'equipamiento')
-                             ->where('referencia_id', $equipamiento->id);
-                      });
-                })
-                ->whereIn('estado', ['activa', 'pendiente'])
-                ->update([
-                    'estado'           => 'resuelta',
-                    'fecha_resolucion' => now(),
-                    'updated_at'       => now(),
-                ]);
+                Alerta::where('referencia_tipo', 'equipamiento')
+                    ->where('referencia_id', $equipamiento->id)
+                    ->whereIn('estado', ['activa', 'pendiente'])
+                    ->update([
+                        'estado'           => 'resuelta',
+                        'fecha_resolucion' => now(),
+                        'updated_at'       => now(),
+                    ]);
             }
 
             if (in_array($nuevoEstado, ['mantenimiento', 'fuera_de_servicio'])) {
@@ -116,18 +118,13 @@ class EquipamientoController extends Controller
             }
         }
 
-        return response()->json([
-            'message' => 'Equipamiento actualizado correctamente',
-            'data' => new EquipamientoResource($equipamiento->load(['espacioHabitual']))
-        ]);
+        return response()->json(new EquipamientoResource($equipamiento->load(['espacioHabitual'])));
     }
 
     public function destroy(Equipamiento $equipamiento): JsonResponse
     {
         $equipamiento->delete();
 
-        return response()->json([
-            'message' => 'Equipamiento eliminado correctamente',
-        ]);
+        return response()->json(['message' => 'Equipamiento eliminado correctamente'], 200);
     }
 }

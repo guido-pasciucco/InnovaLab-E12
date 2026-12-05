@@ -11,14 +11,71 @@
   --fc-neutral-text-color: #1f2937;
 }
 
-/* .calendario-wrapper .fc .fc-timegrid-event .fc-event-main {
-  padding: 2px 4px;
+/* Agranda cada fila de 30 min para que las cards tengan más alto */
+.calendario-wrapper .fc-timegrid-slot {
+  height: 2.6rem;
 }
 
-.calendario-wrapper .fc .fc-timegrid-event .fc-event-title {
-  font-size: 0.72rem;
-  line-height: 1.15;
-  white-space: normal;
+/* Evita que las cards se peguen entre sí cuando hay varias en el mismo horario */
+.calendario-wrapper .fc-timegrid-event-harness {
+  margin-right: 2px;
+}
+
+.calendario-wrapper .fc-timegrid-event {
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
   overflow: hidden;
-  overflow-wrap: anywhere;
-} */
+}
+
+.fc-custom-card {
+  height: 100%;
+  padding: 4px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.fc-custom-time {
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0.95;
+}
+
+.fc-custom-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.fc-custom-sala {
+  font-size: 0.72rem;
+  margin-top: auto;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.65);
+  color: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.calendario-wrapper .fc-today-button {
+  background-color: var(--fc-today-bg-color, rgba(255, 243, 205, 0.85)) !important;
+  border-color: #e6d399 !important;
+  color: #212529 !important;
+  font-weight: 500;
+  opacity: 1 !important;
+}
+
+.calendario-wrapper .fc-today-button:hover:not(:disabled),
+.calendario-wrapper .fc-today-button:focus:not(:disabled) {
+  background-color: #ffe8a1 !important;
+  border-color: #d9c27a !important;
+  color: #212529 !important;
+}
