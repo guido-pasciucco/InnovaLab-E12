@@ -165,4 +165,22 @@ COUNTROWS(
 
 ---
 
+## Capturas — Dashboard v2
+
+Las siguientes capturas corresponden a la versión 2 del dashboard, conectada a la base de datos real en Supabase con los espacios y equipamiento reales del Centro de Simulación (Sede 25 de Mayo 444, Pisos 2, 3 y 4).
+
+**Página 1 — Resumen General**
+![Resumen General](imagenes/PowerBi-pag1.png)
+Vista ejecutiva con KPIs principales: actividades programadas, espacios disponibles, equipamiento fuera de servicio y alertas activas. Incluye distribución de actividades por estado y tabla de alertas activas en tiempo real.
+
+**Página 2 — Espacios y Equipamiento**
+![Espacios y Equipamiento](imagenes/PowerBi-pag2.png)
+Análisis operativo de la infraestructura del Centro. Muestra el ranking de espacios más reservados, distribución por tipo y estado, equipamiento por categoría y horas ocupadas acumuladas del mes en curso.
+
+**Página 3 — Conflictos y Alertas**
+![Conflictos y Alertas](imagenes/PowerBi-pag3.png)
+Monitoreo de incidencias operativas. Incluye conflictos pendientes de resolución, actividades sin espacio asignado, distribución de conflictos por tipo y detalle de alertas activas.
+
+---
+
 *Equipo BI, Data & IA — InnovaLab*
