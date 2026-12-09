@@ -1,3 +1,4 @@
+
 import { useEffect, useState, useContext } from 'react'
 import { AuthContext } from '../../context/AuthContext'
 import {
@@ -5,16 +6,26 @@ import {
   postUsuarios,
   editUsuario,
 } from '../../services/apiRoutes'
+
 import TablaGeneral from '../../components/tables/TablaGeneral'
 import PostPutModal from '../../components/modals/PostPutModal'
 import GenericAlertModal from '../../components/modals/GenericAlertModal'
 import DeleteConfirmModal from '../../components/modals/DeleteConfirmModal'
+
 import { PlusCircle } from 'react-bootstrap-icons'
+import {
+  BsPeople,
+  BsShieldCheck,
+  BsPersonBadge,
+} from 'react-icons/bs'
+
+import { Row, Col, Card } from 'react-bootstrap'
+
 import PageHelmet from '../../helmet/PageHelmet'
 import AlertInfo from '../../components/alerts/AlertInfo'
 
 export default function UsuariosYRolesPage() {
-  const [data, setData] = useState()
+  const [data, setData] = useState([])
   const [modalData, setModalData] = useState({})
 
   const { getTokken } = useContext(AuthContext)
@@ -22,82 +33,111 @@ export default function UsuariosYRolesPage() {
   const [showSpinner, setShowSpinner] = useState(true)
   const [showModal, setShowModal] = useState(false)
 
-  const [showDeleteConfirmModal, setShowDeleteConfirmModal] = useState(false)
-  const [dataEliminar, setDataEliminar] = useState(null)
+  const [showDeleteConfirmModal, setShowDeleteConfirmModal] =
+    useState(false)
 
+  const [dataEliminar, setDataEliminar] = useState(null)
   const [refresh, setRefresh] = useState(false)
 
   const [showEditModal, setShowEditModal] = useState(false)
   const [usuarioEditar, setUsuarioEditar] = useState(null)
 
+  const [show, setShow] = useState(false)
+
+  // OBTENER USUARIOS
   const getUsuariosData = async () => {
-    const res = await getUsuarios(getTokken())
-    console.log(res.data)
-    setData(res.data)
-    console.log('data cargada ', data)
-    setShowSpinner(false)
+    try {
+      setShowSpinner(true)
+
+      const res = await getUsuarios(getTokken())
+
+      const usuarios = Array.isArray(res.data)
+        ? res.data
+        : res.data?.data ?? []
+
+      setData(usuarios)
+      console.log("Usuarios: " + JSON.stringify(usuarios))
+    } catch (err) {
+      console.error('Error al obtener usuarios:', err)
+      setData([])
+    } finally {
+      setShowSpinner(false)
+    }
   }
 
   useEffect(() => {
     getUsuariosData()
   }, [refresh])
 
-  const [show, setShow] = useState(false)
-  const handleShow = () => {
-    setShow(true)
-  }
-  const onHide = () => {
-    setShow(false)
-  }
+  // KPI
+  const totalUsuarios = data.length
 
+  const totalAdministradores = data.filter(
+    (usuario) => Number(usuario.rol.id) === 1
+  ).length
+
+  const totalCoordinadores = data.filter(
+    (usuario) => Number(usuario.rol.id) === 2
+  ).length
+
+  // MODALES
+  const handleShow = () => setShow(true)
+
+  const onHide = () => setShow(false)
+
+  // CREAR USUARIO
   const onSubmit = async (formData) => {
-    console.log(formData)
     try {
       const res = await postUsuarios(getTokken(), formData)
-      console.log('post usuarios satisfactorio: ', res)
+
+      console.log('Usuario creado:', res)
+
       setModalData({
-        title: 'Operacion exitosa',
+        titulo: 'Operación exitosa',
         tipo: 'success',
-        mensaje: 'El usuario se cargo correctamente',
+        mensaje: 'El usuario se cargó correctamente',
       })
+
       setRefresh((prev) => !prev)
     } catch (err) {
-      console.log('Err: ', err)
+      console.log('Error:', err)
+
       setModalData({
-        title: 'Error al agregar usuario',
+        titulo: 'Error al agregar usuario',
         tipo: 'error',
         mensaje: err.message || 'Error inesperado',
       })
     } finally {
       setShow(false)
       setShowModal(true)
-      setShowSpinner(false)
     }
   }
 
+  // EDITAR USUARIO
   const onSubmitEdit = async (formData) => {
-    console.log(formData)
     try {
       await editUsuario(getTokken(), formData.id, formData)
+
       setModalData({
-        title: 'Operacion exitosa',
+        titulo: 'Operación exitosa',
         tipo: 'success',
-        mensaje: 'El usuario se edito correctamente',
+        mensaje: 'El usuario se editó correctamente',
       })
+
       setRefresh((prev) => !prev)
     } catch (err) {
       setModalData({
-        title: 'Error al agregar usuario',
+        titulo: 'Error al editar usuario',
         tipo: 'error',
         mensaje: err.message || 'Error inesperado',
       })
     } finally {
-      setShow(false)
+      setShowEditModal(false)
       setShowModal(true)
-      setShowSpinner(false)
     }
   }
 
+  // COLUMNAS DEL FORMULARIO
   const columnas = [
     {
       name: 'nombre',
@@ -113,7 +153,7 @@ export default function UsuariosYRolesPage() {
     },
     {
       name: 'rol_id',
-      label: 'Rol Id',
+      label: 'Rol',
       type: 'select',
       options: [
         { value: '1', label: 'Administrador' },
@@ -129,41 +169,108 @@ export default function UsuariosYRolesPage() {
     },
   ]
 
-  // para usar datos seleccionados objeto name con su valor
-
   return (
     <>
       <PageHelmet
-        title={'Usuarios'}
-        description={'pagina de administracion de usuarios y roles'}
+        title="Usuarios"
+        description="Página de administración de usuarios y roles"
       />
+
       <AlertInfo
         title="Administración de Usuarios y Roles"
         description="En esta sección podés consultar y administrar los usuarios registrados en la plataforma, crear nuevas cuentas, modificar sus datos y gestionar los roles y permisos de acceso."
       />
+
+      {/* ENCABEZADO */}
       <div className="d-flex justify-content-between align-items-center mb-3 mt-5">
-        <h1 className="h1">Usuarios y roles</h1>
+        <div>
+          <h1 className="h1">Usuarios y roles</h1>
+          <p className="text-muted mb-0">
+            Administración de cuentas y permisos
+          </p>
+        </div>
+
         <button className="btn btn-primary" onClick={handleShow}>
           <PlusCircle className="mb-1 me-1" />
           Agregar usuario
         </button>
       </div>
-      {/* ingresamos tabla */}
+
+      {/* KPI */}
+      <Row className="g-3 mb-4">
+        <Col md={4}>
+          <Card className="shadow-sm border-0 h-100">
+            <Card.Body>
+              <div className="d-flex justify-content-between align-items-center">
+                <div>
+                  <Card.Text className="text-muted mb-1">
+                    Total de usuarios
+                  </Card.Text>
+                  <h3 className="fw-bold mb-0">
+                    {totalUsuarios}
+                  </h3>
+                </div>
+
+                <BsPeople size={32} className="text-primary" />
+              </div>
+            </Card.Body>
+          </Card>
+        </Col>
+
+        <Col md={4}>
+          <Card className="shadow-sm border-0 h-100">
+            <Card.Body>
+              <div className="d-flex justify-content-between align-items-center">
+                <div>
+                  <Card.Text className="text-muted mb-1">
+                    Administradores
+                  </Card.Text>
+                  <h3 className="fw-bold mb-0 text-success">
+                    {totalAdministradores}
+                  </h3>
+                </div>
+
+                <BsShieldCheck size={32} className="text-success" />
+              </div>
+            </Card.Body>
+          </Card>
+        </Col>
+
+        <Col md={4}>
+          <Card className="shadow-sm border-0 h-100">
+            <Card.Body>
+              <div className="d-flex justify-content-between align-items-center">
+                <div>
+                  <Card.Text className="text-muted mb-1">
+                    Coordinadores
+                  </Card.Text>
+                  <h3 className="fw-bold mb-0 text-warning">
+                    {totalCoordinadores}
+                  </h3>
+                </div>
+
+                <BsPersonBadge size={32} className="text-warning" />
+              </div>
+            </Card.Body>
+          </Card>
+        </Col>
+      </Row>
+
+      {/* TABLA */}
       <TablaGeneral
         datos={data}
         showSpinner={showSpinner}
-        onEditar={(data) => {
-          setUsuarioEditar(data)
+        onEditar={(usuario) => {
+          setUsuarioEditar(usuario)
           setShowEditModal(true)
         }}
         onEliminar={(dato) => {
           setShowDeleteConfirmModal(true)
           setDataEliminar(dato)
-          console.log(dato.id)
         }}
-        
-      />{' '}
-      {/* modal al tocar boton */}
+      />
+
+      {/* MODAL AGREGAR */}
       <PostPutModal
         show={show}
         onHide={onHide}
@@ -172,7 +279,8 @@ export default function UsuariosYRolesPage() {
         columnas={columnas}
         datosIniciales={null}
       />
-      {/* modal edicion */}
+
+      {/* MODAL EDITAR */}
       <PostPutModal
         show={showEditModal}
         onHide={() => setShowEditModal(false)}
@@ -181,6 +289,8 @@ export default function UsuariosYRolesPage() {
         datosIniciales={usuarioEditar}
         onSubmit={onSubmitEdit}
       />
+
+      {/* ALERTA */}
       {showModal && (
         <GenericAlertModal
           show={showModal}
@@ -190,6 +300,8 @@ export default function UsuariosYRolesPage() {
           mensaje={modalData.mensaje}
         />
       )}
+
+      {/* ELIMINAR */}
       <DeleteConfirmModal
         show={showDeleteConfirmModal}
         onHide={() => setShowDeleteConfirmModal(false)}
