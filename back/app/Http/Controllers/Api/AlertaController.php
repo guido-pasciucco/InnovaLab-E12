@@ -18,6 +18,7 @@ class AlertaController extends Controller
     /**
      * GET /api/v1/alertas
      * Devuelve las alertas formateadas y listas para mostrar en la UI de React.
+     * Soporta filtro ?estado=activa o ?estado=pendiente
      */
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -61,6 +62,48 @@ class AlertaController extends Controller
         }
 
         return AlertaResource::collection($alertas);
+    }
+
+    /**
+     * GET /api/v1/alertas/activas
+     * Ruta optimizada para la burbuja / badge de notificaciones en el Frontend.
+     * Devuelve el total de alertas activas y la lista formateada.
+     */
+    public function activas(Request $request): JsonResponse
+    {
+        $alertas = Alerta::whereIn('estado', ['activa', 'pendiente'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        // Fallback: Si no hay alertas en la tabla 'alerta' pero hay conflictos en 'conflicto'
+        if ($alertas->isEmpty() && Schema::hasTable('conflicto')) {
+            $conflictos = DB::table('conflicto')
+                ->where('resuelto', false)
+                ->orderBy('created_at', 'desc')
+                ->get();
+
+            $alertas = $conflictos->map(function ($c) {
+                $alerta = new Alerta();
+                $alerta->id = $c->id;
+                $alerta->tipo = $c->tipo ?? 'conflicto_reserva';
+                $alerta->referencia_tipo = isset($c->espacio_id) ? 'espacio' : (isset($c->equipamiento_id) ? 'equipamiento' : 'reserva');
+                $alerta->referencia_id = $c->espacio_id ?? $c->equipamiento_id ?? $c->reserva_espacio_id ?? 0;
+                $alerta->espacio_id = $c->espacio_id ?? null;
+                $alerta->equipamiento_id = $c->equipamiento_id ?? null;
+                $alerta->mensaje = $c->descripcion ?? 'Conflicto detectado en el sistema';
+                $alerta->estado = 'activa';
+                $alerta->created_at = $c->created_at ?? $c->fecha_detectado ?? now();
+                return $alerta;
+            });
+        }
+
+        $coleccion = AlertaResource::collection($alertas);
+
+        return response()->json([
+            'total'         => $alertas->count(),
+            'total_activas' => $alertas->count(),
+            'data'          => $coleccion,
+        ]);
     }
 
     /**
