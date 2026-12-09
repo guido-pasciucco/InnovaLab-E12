@@ -1,3 +1,4 @@
+
 import { useContext } from 'react'
 import { NavLink } from 'react-router-dom'
 import { AuthContext } from '../../context/AuthContext'
@@ -22,6 +23,7 @@ export default function Sidebar({
   setCollapsed,
   mobileOpen,
   setMobileOpen,
+  cantidadAlertas = 0,
 }) {
   const { getRol } = useContext(AuthContext)
   const rol = getRol()
@@ -32,7 +34,20 @@ export default function Sidebar({
     { to: '/dashboard/equipamiento', label: 'Equipamiento', icon: <Laptop /> },
     { to: '/dashboard/actividades', label: 'Actividades', icon: <List /> },
     { to: '/dashboard/calendario', label: 'Calendario', icon: <Calendar /> },
-    { to: '/dashboard/alertas', label: 'Alertas', icon: <Bell /> },
+    {
+      to: '/dashboard/alertas',
+      label: 'Alertas',
+      icon: (
+        <span className="position-relative">
+          <Bell />
+          {cantidadAlertas > 0 && (
+            <span className="badge-notificacion">
+              {cantidadAlertas > 99 ? '99+' : cantidadAlertas}
+            </span>
+          )}
+        </span>
+      ),
+    },
     { to: '/dashboard/chatia', label: 'Consultas IA', icon: <ChatDots /> },
     { to: '/dashboard/info', label: 'Informacion', icon: <Info /> },
     ...(rol === 1
@@ -50,7 +65,10 @@ export default function Sidebar({
     <>
       {/* Fondo oscuro para dispositivos móviles */}
       {mobileOpen && (
-        <div className="sidebar-overlay" onClick={() => setMobileOpen(false)} />
+        <div
+          className="sidebar-overlay"
+          onClick={() => setMobileOpen(false)}
+        />
       )}
 
       <aside

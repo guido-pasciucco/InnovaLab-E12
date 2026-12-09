@@ -379,3 +379,27 @@
 .progress-innovalab .progress-bar {
   background-color: #F4C542;
 }
+
+
+
+
+/* burbuja notificacion alertas sidebar */
+
+
+.badge-notificacion {
+  position: absolute;
+  top: -9px;
+  right: -12px;
+  background-color: #dc3545;
+  color: white;
+  font-size: 10px;
+  font-weight: bold;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #1D3343;
+}
