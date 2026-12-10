@@ -9,7 +9,6 @@ import {
   Laptop,
   Calendar,
   Bell,
-  ChatDots,
   People,
   List,
   ChevronLeft,
@@ -48,7 +47,19 @@ export default function Sidebar({
         </span>
       ),
     },
-    { to: '/dashboard/chatia', label: 'Consultas IA', icon: <ChatDots /> },
+    {
+      to: '/dashboard/chatia',
+      label: 'Consultas IA',
+      icon: (
+        <img
+          src="/nova-icon.png"
+          alt="Nova"
+          width={19}
+          height={19}
+          style={{ objectFit: 'contain' }}
+        />
+      ),
+    },
     { to: '/dashboard/info', label: 'Informacion', icon: <Info /> },
     ...(rol === 1
       ? [
