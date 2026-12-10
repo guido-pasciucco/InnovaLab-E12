@@ -131,11 +131,34 @@ export default function ChatIaPage() {
 
       <Card className="shadow-sm h-100">
 
-        <Card.Header className="background-primary text-white">
+        {/* PRESENTACIÓN DE NOVA */}
+        <div className="d-flex flex-column align-items-center text-center py-4">
+          <img
+            src="/nova_grande.png"
+            alt="Nova"
+            style={{
+              width: '110px',
+              height: '110px',
+              objectFit: 'contain',
+            }}
+          />
+
+          <h5 className="fw-bold mt-2 mb-1">
+            ¡Hola! Soy Nova
+          </h5>
+
+          <p className="text-muted small mb-0">
+            Tu asistente virtual del centro de simulación.
+          </p>
+        </div>
+
+        {/* HEADER DEL CHAT */}
+        {/* <Card.Header className="background-primary text-white">
           <strong>Asistente IA</strong>
           <div className="small">Asistente virtual</div>
-        </Card.Header>
+        </Card.Header> */}
 
+        {/* MENSAJES */}
         <Card.Body
           className="d-flex flex-column"
           style={{
@@ -144,7 +167,6 @@ export default function ChatIaPage() {
             overflowX: 'hidden',
           }}
         >
-          {/* Contenedor general de mensajes */}
           <div className="d-flex flex-column gap-3 w-100">
 
             {mensajes.map((item, index) => (
@@ -156,7 +178,6 @@ export default function ChatIaPage() {
                     : 'justify-content-start'
                 }`}
               >
-                {/* Burbuja del mensaje */}
                 <div
                   className={`p-3 rounded-3 ${
                     item.tipo === 'usuario'
@@ -177,7 +198,7 @@ export default function ChatIaPage() {
               </div>
             ))}
 
-            {/* Indicador de carga */}
+            {/* INDICADOR DE CARGA */}
             {cargando && (
               <div className="d-flex justify-content-start">
                 <div className="bg-light text-muted p-3 rounded-3 small">
@@ -196,7 +217,7 @@ export default function ChatIaPage() {
           </div>
         </Card.Body>
 
-        {/* Formulario y preguntas frecuentes */}
+        {/* FORMULARIO Y PREGUNTAS FRECUENTES */}
         <Card.Footer>
 
           <div className="mb-3">
