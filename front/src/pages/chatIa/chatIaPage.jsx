@@ -152,12 +152,6 @@ export default function ChatIaPage() {
           </p>
         </div>
 
-        {/* HEADER DEL CHAT */}
-        {/* <Card.Header className="background-primary text-white">
-          <strong>Asistente IA</strong>
-          <div className="small">Asistente virtual</div>
-        </Card.Header> */}
-
         {/* MENSAJES */}
         <Card.Body
           className="d-flex flex-column"
@@ -231,7 +225,7 @@ export default function ChatIaPage() {
                   key={pregunta}
                   variant="outline-secondary"
                   size="sm"
-                  className="rounded-pill"
+                  className="rounded-pill btn-pregunta-frecuente"
                   disabled={cargando}
                   onClick={() => enviarMensaje(pregunta)}
                 >

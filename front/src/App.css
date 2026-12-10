@@ -403,3 +403,67 @@
   justify-content: center;
   border: 2px solid #1D3343;
 }
+
+
+/* chat ia  */
+
+
+/* Preguntas frecuentes */
+.btn-pregunta-frecuente {
+  color: #1D3343;
+  border-color: #1D3343;
+  background-color: transparent;
+  transition: all 0.2s ease-in-out;
+}
+
+.btn-pregunta-frecuente:hover {
+  color: #1D3343;
+  background-color: #F4C542;
+  border-color: #F4C542;
+}
+
+.btn-pregunta-frecuente:focus-visible {
+  color: #1D3343;
+  background-color: #F4C542;
+  border-color: #F4C542;
+  box-shadow: 0 0 0 0.2rem rgba(244, 197, 66, 0.25);
+}
+
+.btn-pregunta-frecuente:disabled {
+  opacity: 0.5;
+}
+
+
+
+
+
+.btn-pregunta-frecuente {
+  color: #1D3343;
+  border: 1px solid #1D3343;
+  background-color: transparent;
+  font-weight: 500;
+  transition: all 0.25s ease;
+}
+
+/* Efecto hover */
+.btn-pregunta-frecuente:hover {
+  color: #1D3343 !important;
+  background-color: #F4C542 !important;
+  border-color: #F4C542 !important;
+  transform: translateY(-3px);
+  box-shadow: 0 4px 10px rgba(29, 51, 67, 0.2);
+}
+
+/* Al presionar */
+.btn-pregunta-frecuente:active {
+  transform: translateY(-1px);
+  box-shadow: none;
+}
+
+/* Foco */
+.btn-pregunta-frecuente:focus-visible {
+  color: #1D3343;
+  background-color: #F4C542;
+  border-color: #F4C542;
+  box-shadow: 0 0 0 3px rgba(244, 197, 66, 0.3);
+}
