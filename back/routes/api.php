@@ -37,9 +37,14 @@ Route::prefix('v1')->group(function () {
         Route::apiResource('reservas', ReservaController::class);
 
         // Alertas e Incidencias
+        Route::get('/alertas/activas', [AlertaController::class, 'activas']);
         Route::get('/alertas', [AlertaController::class, 'index']);
         Route::post('/alertas', [AlertaController::class, 'store']);
+        Route::get('/alertas/{id}', [AlertaController::class, 'show']);
+        Route::put('/alertas/{id}', [AlertaController::class, 'update']);
+        Route::patch('/alertas/{id}', [AlertaController::class, 'update']);
         Route::put('/alertas/{id}/resolver', [AlertaController::class, 'resolver']);
+        Route::delete('/alertas/{id}', [AlertaController::class, 'destroy']);
 
         // Dashboard & Métricas (Sprint 3)
         Route::prefix('dashboard')->group(function () {
