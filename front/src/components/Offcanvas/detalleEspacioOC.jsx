@@ -5,7 +5,7 @@ import Col from "react-bootstrap/Col";
 import Card from "react-bootstrap/Card";
 import ListGroup from "react-bootstrap/ListGroup";
 import Button from "react-bootstrap/Button";
-import { BsPencil, BsJournalText } from "react-icons/bs";
+import { BsPencil, BsJournalText, BsBuilding } from "react-icons/bs";
 import "./detalleEspacioOC.css";
 
 function mapearEspacio(espacio) {
@@ -71,11 +71,20 @@ export function EspacioOffcanvas({
               <span className="meta-label d-block mb-1">
                 Detalle del espacio
               </span>
-              <Offcanvas.Title className="fs-5 fw-bold mb-1">
+              <Offcanvas.Title className="fs-4 fw-bold mb-1">
                 {data.nombre}
               </Offcanvas.Title>
-              <div className="d-flex align-items-center gap-2 flex-wrap">
-                <span className="text-muted small">{data.subtitulo}</span>
+              <div className="d-flex flex-column align-items-start gap-2 flex-wrap">
+                <span className="text-muted small">
+                  <BsBuilding
+                    style={{
+                      fontSize: "3em",
+                      color: "#FFCD02",
+                      flexShrink: 0,
+                    }}
+                  />
+                  {data.subtitulo}
+                </span>
                 <Badge bg="success" pill>
                   {data.estado}
                 </Badge>
@@ -134,9 +143,18 @@ export function EspacioOffcanvas({
 
             {/* Bloque 3: Análisis de NOVA */}
             <section className="mt-auto">
-              <Card className="border-primary-subtle bg-primary-subtle bg-opacity-10">
+              <Card className="d-flex flex-row border-info-subtle bg-info-subtle">
+                <img
+                  src="/nova_grande.png"
+                  alt="Nova"
+                  style={{
+                    width: '65px',
+                    height: '65px',
+                    objectFit: 'contain',
+                  }}
+                />
                 <Card.Body className="p-3">
-                  <div className="fw-semibold small text-primary mb-1">
+                  <div className="fw-semibold small text-info-emphasis mb-1">
                     Análisis de NOVA
                   </div>
                   <p className="small text-body mb-0">{data.analisisNova}</p>
@@ -167,7 +185,7 @@ export function EspacioOffcanvas({
                 onClick={() => onGestionarReservas?.(espacio)}
               >
                 <BsJournalText />
-                <span>Gestionar reservas</span>
+                <span>Gestionar reserva</span>
               </Button>
             </div>
           </Offcanvas.Body>
