@@ -37,7 +37,6 @@ export default function Layout() {
         console.log(listaAlertas)
       } catch (error) {
         console.error('Error al obtener alertas:', error)
-        toast.error('Error en ruta alertas, no se pudieron obtener')
       }
     }
 
