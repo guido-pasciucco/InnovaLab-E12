@@ -1,0 +1,24 @@
+.espacio-offcanvas {
+  --bs-offcanvas-width: 100vw;
+}
+
+@media (min-width: 768px) {
+  .espacio-offcanvas {
+    --bs-offcanvas-width: 48vw;
+    max-width: 720px;
+  }
+}
+
+.espacio-offcanvas .meta-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6c757d;
+}
+
+.espacio-offcanvas .meta-value {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #212529;
+}
