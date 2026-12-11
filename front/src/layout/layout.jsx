@@ -4,7 +4,7 @@ import Sidebar from '../components/bars/sidebar'
 import { useContext, useState, useEffect } from 'react'
 import { List } from 'react-bootstrap-icons'
 import EquipoDesarrollo from '../components/others/equipoDesarrollo'
-import { getAlertas } from '../services/apiRoutes'
+import { getAlertas, getAlertasActivas } from '../services/apiRoutes'
 import { AuthContext } from '../context/AuthContext'
 import { toast } from 'react-toastify'
 import BotonChat from '../components/chat-ia/BotonChat'
@@ -30,7 +30,11 @@ export default function Layout() {
               ? alertas.alertas
               : []
 
-        setCantidadAlertas(listaAlertas.length)
+        const alertasActivas = listaAlertas.filter(
+          (alerta) => alerta.estado?.toLowerCase() === 'activa',
+        )
+        setCantidadAlertas(alertasActivas.length)
+        console.log(listaAlertas)
       } catch (error) {
         console.error('Error al obtener alertas:', error)
         toast.error('Error en ruta alertas, no se pudieron obtener')
@@ -38,7 +42,7 @@ export default function Layout() {
     }
 
     getCantidadAlertas()
-  }, [getTokken])
+  }, [])
 
   return (
     <div>

@@ -287,6 +287,15 @@ export const getAlertas = async (token) => {
   return res.data
 }
 
+export const getAlertasActivas = async (token) => {
+  const res = await api.get(`${GESTION_ALERTAS_ROUTE}/activas`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+  return res.data
+}
+
 const ALERTA_RESUELTA = `/api/v1/alertas/{id}/resolver`
 export const resolverAlerta = async (id, token) => {
   const res = await api.put(`${API_BASE}/api/v1/alertas/${id}/resolver`, null, {
