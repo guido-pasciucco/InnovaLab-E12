@@ -241,7 +241,10 @@ export default function DashboardPrincipalPage() {
             {cargando ? (
               <Card className="shadow-sm">
                 <Card.Body className="text-center">
-                  <Spinner />
+                  <h5>Equipamiento mas demandado</h5>
+                  <div className="text-center mt-3">
+                    <Spinner />
+                  </div>
                 </Card.Body>
               </Card>
             ) : (
