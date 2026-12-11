@@ -7,6 +7,7 @@ import EquipoDesarrollo from '../components/others/equipoDesarrollo'
 import { getAlertas } from '../services/apiRoutes'
 import { AuthContext } from '../context/AuthContext'
 import { toast } from 'react-toastify'
+import BotonChat from '../components/chat-ia/BotonChat'
 
 export default function Layout() {
   const [collapsed, setCollapsed] = useState(false)
@@ -32,7 +33,7 @@ export default function Layout() {
         setCantidadAlertas(listaAlertas.length)
       } catch (error) {
         console.error('Error al obtener alertas:', error)
-        toast.error("Error en ruta alertas, no se pudieron obtener")
+        toast.error('Error en ruta alertas, no se pudieron obtener')
       }
     }
 
@@ -69,6 +70,7 @@ export default function Layout() {
         <Topbar />
         <Outlet />
       </main>
+      <BotonChat />
     </div>
   )
 }
