@@ -7,7 +7,11 @@ import {
   ButtonGroup,
 } from 'react-bootstrap'
 
-import { FaEdit, FaTrash, FaCheckCircle } from 'react-icons/fa'
+import {
+  FaEdit,
+  FaTrash,
+  FaCheckCircle,
+} from 'react-icons/fa'
 
 import SelectedBadge from '../badges/SelectedBadge'
 import { useEffect, useState } from 'react'
@@ -25,13 +29,16 @@ function TablaGeneral({
   const [filtroEstado, setFiltroEstado] = useState('todas')
 
   const esTablaAlertas = Boolean(onResolver)
+  const mostrarAcciones = Boolean(onEditar || onEliminar || onResolver)
 
+  // Obtener estado normalizado
   const obtenerEstado = (dato) => {
     return String(dato.estado ?? dato.estado_formateado ?? '')
       .toLowerCase()
       .trim()
   }
 
+  // Filtrar registros
   const datosFiltrados = esTablaAlertas
     ? datos.filter((dato) => {
         const estado = obtenerEstado(dato)
@@ -43,37 +50,133 @@ function TablaGeneral({
       })
     : datos
 
-  const totalPaginas = Math.ceil(datosFiltrados.length / registrosPorPagina)
+  // Paginación
+  const totalPaginas = Math.ceil(
+    datosFiltrados.length / registrosPorPagina
+  )
 
   useEffect(() => {
     setPaginaActual(1)
   }, [filtroEstado])
 
   useEffect(() => {
-    setPaginaActual((pagina) => Math.min(pagina, Math.max(1, totalPaginas)))
+    setPaginaActual((pagina) =>
+      Math.min(pagina, Math.max(1, totalPaginas))
+    )
   }, [totalPaginas])
 
   const indiceInicial = (paginaActual - 1) * registrosPorPagina
 
   const datosPaginados = datosFiltrados.slice(
     indiceInicial,
-    indiceInicial + registrosPorPagina,
+    indiceInicial + registrosPorPagina
   )
 
-  if (showSpinner) {
-    return (
-      <div className="d-flex justify-content-center p-4">
-        <Spinner animation="border" />
-      </div>
+  // Obtener columnas dinámicas
+  const columnas = datos.length > 0
+    ? Object.keys(datos[0])
+    : []
+
+  // Columnas de fecha
+  const columnasFecha = [
+    'fecha',
+    'fecha_creacion',
+    'fecha_inicio',
+    'created_at',
+    'updated_at',
+    'deleted_at',
+  ]
+
+  // Formatear fechas
+  const formatearFecha = (valor) => {
+    if (!valor) return valor
+
+    const fecha = String(valor).match(
+      /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/
     )
+
+    if (!fecha) return valor
+
+    const [, anio, mes, dia, hora, minuto] = fecha
+
+    return `${dia}/${mes}/${anio} ${hora}:${minuto}`
   }
 
-  const columnas = datos.length > 0 ? Object.keys(datos[0]) : []
+  // Renderizar valores
+  const renderizarValor = (dato, columna) => {
+    const valor = dato[columna]
 
-  const mostrarAcciones = Boolean(onEditar || onEliminar || onResolver)
+    if (valor === null || valor === undefined || valor === '') {
+      return '-'
+    }
 
-  // Espacio reservado para la columna de acciones
-  const ANCHO_ACCIONES = '110px'
+    if (columna === 'estado' || columna === 'activo') {
+      return <SelectedBadge label={valor} />
+    }
+
+    if (columnasFecha.includes(columna)) {
+      return formatearFecha(valor)
+    }
+
+    if (typeof valor === 'object') {
+      return Array.isArray(valor)
+        ? valor.join(' - ')
+        : Object.values(valor).join(' - ')
+    }
+
+    return String(valor)
+  }
+
+  // Resolver alerta
+  const handleResolver = async (dato) => {
+    try {
+      setResolviendoId(dato.id)
+      await onResolver(dato)
+    } finally {
+      setResolviendoId(null)
+    }
+  }
+
+  // Acciones
+  const renderizarAcciones = (dato) => (
+    <div className="d-flex justify-content-center align-items-center gap-1 flex-nowrap">
+      {onResolver && obtenerEstado(dato) !== 'resuelta' && (
+        <Button
+          variant="outline-success"
+          size="sm"
+          title="Marcar como resuelta"
+          disabled={resolviendoId === dato.id}
+          onClick={() => handleResolver(dato)}
+        >
+          {resolviendoId === dato.id
+            ? <Spinner size="sm" />
+            : <FaCheckCircle />}
+        </Button>
+      )}
+
+      {onEditar && (
+        <Button
+          variant="outline-primary"
+          size="sm"
+          title="Editar"
+          onClick={() => onEditar(dato)}
+        >
+          <FaEdit />
+        </Button>
+      )}
+
+      {onEliminar && (
+        <Button
+          variant="outline-danger"
+          size="sm"
+          title="Eliminar"
+          onClick={() => onEliminar(dato)}
+        >
+          <FaTrash />
+        </Button>
+      )}
+    </div>
+  )
 
   // Anchos de columnas
   const anchosColumnas = {
@@ -93,38 +196,7 @@ function TablaGeneral({
     updated_at: '8%',
   }
 
-  const columnasFecha = [
-    'fecha',
-    'fecha_creacion',
-    'fecha_inicio',
-    'created_at',
-    'updated_at',
-    'deleted_at',
-  ]
-
-  const formatearFecha = (valor) => {
-    if (!valor) return valor
-
-    const fecha = String(valor).match(
-      /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/,
-    )
-
-    if (!fecha) return valor
-
-    const [, anio, mes, dia, hora, minuto] = fecha
-
-    return `${dia}/${mes}/${anio} ${hora}:${minuto}`
-  }
-
-  const handleResolver = async (dato) => {
-    try {
-      setResolviendoId(dato.id)
-      await onResolver(dato)
-    } finally {
-      setResolviendoId(null)
-    }
-  }
-
+  // Estilos de celdas
   const estiloCelda = (columna) => ({
     width: anchosColumnas[columna] || 'auto',
     whiteSpace: 'normal',
@@ -135,35 +207,42 @@ function TablaGeneral({
     padding: '10px 6px',
   })
 
+  // Cargando
+  if (showSpinner) {
+    return (
+      <div className="d-flex justify-content-center p-4">
+        <Spinner animation="border" />
+      </div>
+    )
+  }
+
   return (
     <>
-      {/* FILTROS DE ALERTAS */}
+      {/* FILTROS */}
       {esTablaAlertas && (
         <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-          <div className="d-flex flex-wrap gap-2">
-            <ButtonGroup size="sm">
-              <Button
-                variant={filtroEstado === 'todas' ? 'primary' : 'outline-secondary'}
-                onClick={() => setFiltroEstado('todas')}
-              >
-                Todas
-              </Button>
+          <ButtonGroup size="sm">
+            <Button
+              variant={filtroEstado === 'todas' ? 'primary' : 'outline-secondary'}
+              onClick={() => setFiltroEstado('todas')}
+            >
+              Todas
+            </Button>
 
-              <Button
-                variant={filtroEstado === 'activas' ? 'primary' : 'outline-secondary'}
-                onClick={() => setFiltroEstado('activas')}
-              >
-                Activas
-              </Button>
+            <Button
+              variant={filtroEstado === 'activas' ? 'primary' : 'outline-secondary'}
+              onClick={() => setFiltroEstado('activas')}
+            >
+              Activas
+            </Button>
 
-              <Button
-                variant={filtroEstado === 'resueltas' ? 'primary' : 'outline-secondary'}
-                onClick={() => setFiltroEstado('resueltas')}
-              >
-                Resueltas
-              </Button>
-            </ButtonGroup>
-          </div>
+            <Button
+              variant={filtroEstado === 'resueltas' ? 'primary' : 'outline-secondary'}
+              onClick={() => setFiltroEstado('resueltas')}
+            >
+              Resueltas
+            </Button>
+          </ButtonGroup>
 
           <small className="text-muted">
             {datosFiltrados.length} registros encontrados
@@ -171,140 +250,133 @@ function TablaGeneral({
         </div>
       )}
 
-      {/* TABLA */}
+      {/* CONTENIDO */}
       {datosFiltrados.length === 0 ? (
         <p className="text-muted text-center py-3">
-          {esTablaAlertas && filtroEstado === 'activas'
-            ? 'No hay alertas activas.'
-            : esTablaAlertas && filtroEstado === 'resueltas'
-              ? 'No hay alertas resueltas.'
-              : 'No hay registros.'}
+          No hay registros para mostrar.
         </p>
       ) : (
-        <Table
-          hover
-          className="table shadow-sm"
-          style={{
-            width: '100%',
-            tableLayout: 'fixed',
-            fontSize: '13px',
-            marginBottom: 0,
-          }}
-        >
-          <thead>
-            <tr>
-              {columnas.map((columna) => (
-                <th
-                  key={columna}
-                  style={{
-                    ...estiloCelda(columna),
-                    fontWeight: 600,
-                    backgroundColor: '#f8f9fa',
-                  }}
-                >
-                  {columna === 'created_at'
-                    ? 'creado_el'
-                    : columna === 'updated_at'
-                      ? 'actualizado_el'
-                      : columna}
-                </th>
-              ))}
+        <>
+          {/* ================================== */}
+          {/* ESCRITORIO: TABLA */}
+          {/* ================================== */}
 
-              {mostrarAcciones && (
-                <th
-                  className="text-center"
-                  style={{
-                    width: ANCHO_ACCIONES,
-                    minWidth: ANCHO_ACCIONES,
-                    padding: '10px 4px',
-                    backgroundColor: '#f8f9fa',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  Acciones
-                </th>
-              )}
-            </tr>
-          </thead>
+          <div className="d-none d-lg-block">
+            <div className="table-responsive w-100">
+              <Table
+                hover
+                className="table shadow-sm mb-0"
+                style={{
+                  width: '100%',
+                  tableLayout: 'fixed',
+                  fontSize: '13px',
+                }}
+              >
+                <thead>
+                  <tr>
+                    {columnas.map((columna) => (
+                      <th
+                        key={columna}
+                        style={{
+                          ...estiloCelda(columna),
+                          fontWeight: 600,
+                          backgroundColor: '#f8f9fa',
+                        }}
+                      >
+                        {columna === 'created_at'
+                          ? 'creado_el'
+                          : columna === 'updated_at'
+                            ? 'actualizado_el'
+                            : columna}
+                      </th>
+                    ))}
 
-          <tbody>
-            {datosPaginados.map((dato, index) => (
-              <tr key={dato.id ?? index}>
-                {columnas.map((columna) => (
-                  <td key={columna} style={estiloCelda(columna)}>
-                    {columna === 'estado' || columna === 'activo' ? (
-                      <SelectedBadge label={dato[columna]} />
-                    ) : typeof dato[columna] === 'object' &&
-                      dato[columna] !== null ? (
-                      Array.isArray(dato[columna]) ? (
-                        dato[columna].join(' - ')
-                      ) : (
-                        Object.values(dato[columna]).join(' - ')
-                      )
-                    ) : columnasFecha.includes(columna) && dato[columna] ? (
-                      formatearFecha(dato[columna])
-                    ) : (
-                      String(dato[columna] ?? '-')
+                    {mostrarAcciones && (
+                      <th
+                        className="text-center"
+                        style={{
+                          width: '110px',
+                          minWidth: '110px',
+                          backgroundColor: '#f8f9fa',
+                        }}
+                      >
+                        Acciones
+                      </th>
                     )}
-                  </td>
-                ))}
+                  </tr>
+                </thead>
 
-                {/* ACCIONES */}
-                {mostrarAcciones && (
-                  <td
-                    className="text-center"
-                    style={{
-                      width: ANCHO_ACCIONES,
-                      minWidth: ANCHO_ACCIONES,
-                      verticalAlign: 'middle',
-                      padding: '8px 4px',
-                    }}
-                  >
-                    <div className="d-flex justify-content-center align-items-center gap-1 flex-nowrap">
-                      {onResolver && obtenerEstado(dato) !== 'resuelta' && (
-                        <Button
-                          variant="outline-success"
-                          size="sm"
-                          title="Marcar como resuelta"
-                          disabled={resolviendoId === dato.id}
-                          onClick={() => handleResolver(dato)}
+                <tbody>
+                  {datosPaginados.map((dato, index) => (
+                    <tr key={dato.id ?? index}>
+                      {columnas.map((columna) => (
+                        <td
+                          key={columna}
+                          style={estiloCelda(columna)}
                         >
-                          {resolviendoId === dato.id ? (
-                            <Spinner size="sm" />
-                          ) : (
-                            <FaCheckCircle />
-                          )}
-                        </Button>
-                      )}
+                          {renderizarValor(dato, columna)}
+                        </td>
+                      ))}
 
-                      {onEditar && (
-                        <Button
-                          variant="outline-primary"
-                          size="sm"
-                          title="Modificar"
-                          onClick={() => onEditar(dato)}
+                      {mostrarAcciones && (
+                        <td
+                          className="text-center"
+                          style={{
+                            width: '110px',
+                            minWidth: '110px',
+                            verticalAlign: 'middle',
+                          }}
                         >
-                          <FaEdit />
-                        </Button>
+                          {renderizarAcciones(dato)}
+                        </td>
                       )}
+                    </tr>
+                  ))}
+                </tbody>
+              </Table>
+            </div>
+          </div>
 
-                      {onEliminar && (
-                        <Button
-                          variant="outline-danger"
-                          size="sm"
-                          title="Eliminar"
-                          onClick={() => onEliminar(dato)}
-                        >
-                          <FaTrash />
-                        </Button>
-                      )}
-                    </div>
-                  </td>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </Table>
+          {/* ================================== */}
+          {/* CELULAR Y TABLET: TARJETAS */}
+          {/* ================================== */}
+
+          <div className="d-lg-none">
+            <div className="d-flex flex-column gap-3">
+              {datosPaginados.map((dato, index) => (
+                <div
+                  key={dato.id ?? index}
+                  className="card shadow-sm"
+                >
+                  <div className="card-body p-3">
+                    {columnas.map((columna) => (
+                      <div
+                        key={columna}
+                        className="d-flex justify-content-between align-items-start gap-3 py-2 border-bottom"
+                      >
+                        <strong className="text-muted text-capitalize flex-shrink-0">
+                          {columna
+                            .replaceAll('_', ' ')
+                            .replaceAll('-', ' ')}
+                        </strong>
+
+                        <span className="text-end text-break">
+                          {renderizarValor(dato, columna)}
+                        </span>
+                      </div>
+                    ))}
+
+                    {mostrarAcciones && (
+                      <div className="d-flex justify-content-end mt-3">
+                        {renderizarAcciones(dato)}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </>
       )}
 
       {/* PAGINACIÓN */}
@@ -314,12 +386,12 @@ function TablaGeneral({
             Mostrando {indiceInicial + 1}-
             {Math.min(
               indiceInicial + registrosPorPagina,
-              datosFiltrados.length,
+              datosFiltrados.length
             )}{' '}
             de {datosFiltrados.length} registros
           </small>
 
-          <Pagination className="mb-0">
+          <Pagination className="mb-0 flex-wrap">
             <Pagination.Prev
               disabled={paginaActual === 1}
               onClick={() => setPaginaActual((prev) => prev - 1)}

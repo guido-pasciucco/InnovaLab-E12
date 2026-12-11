@@ -467,3 +467,132 @@
   border-color: #F4C542;
   box-shadow: 0 0 0 3px rgba(244, 197, 66, 0.3);
 }
+
+
+
+/* CONTENEDOR RESPONSIVE */
+.tabla-responsive {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 6px;
+}
+
+/* TABLA */
+.tabla-responsive table {
+  margin-bottom: 0;
+  border-collapse: collapse;
+}
+
+.tabla-responsive th {
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.tabla-responsive td {
+  vertical-align: middle;
+}
+
+/* SCROLL */
+.tabla-responsive::-webkit-scrollbar {
+  height: 7px;
+}
+
+.tabla-responsive::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+.tabla-responsive::-webkit-scrollbar-thumb {
+  background: #aab5bd;
+  border-radius: 10px;
+}
+
+.tabla-responsive::-webkit-scrollbar-thumb:hover {
+  background: #71808b;
+}
+
+/* FILTROS */
+.tabla-filtros {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tabla-filtros-botones {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.tabla-filtros-botones button {
+  white-space: nowrap;
+}
+
+/* ACCIONES */
+.tabla-acciones {
+  min-width: 130px;
+  white-space: nowrap;
+}
+
+.tabla-acciones .d-flex {
+  flex-wrap: nowrap;
+}
+
+/* PAGINACIÓN */
+.tabla-paginacion {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.tabla-paginacion .pagination {
+  flex-wrap: wrap;
+}
+
+/* TABLET */
+@media (max-width: 768px) {
+  .tabla-filtros {
+    align-items: flex-start;
+  }
+
+  .tabla-paginacion {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* CELULAR */
+@media (max-width: 576px) {
+  .tabla-filtros {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tabla-filtros-botones {
+    width: 100%;
+  }
+
+  .tabla-filtros-botones button {
+    flex: 1;
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+
+  .tabla-paginacion {
+    align-items: center;
+  }
+
+  .tabla-paginacion small {
+    text-align: center;
+  }
+
+  .tabla-paginacion .pagination {
+    justify-content: center;
+  }
+}
