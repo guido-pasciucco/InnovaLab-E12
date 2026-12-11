@@ -51,7 +51,6 @@ class AlertaResource extends JsonResource
             'estado'           => $this->estado,
             'recurso_nombre'   => $recursoNombre,
             'recurso_tipo'     => $recursoTipo,
-            'fecha'            => is_string($fechaRaw) ? $fechaRaw : $fechaRaw?->toIso8601String(),
             'fecha_formateada' => $fechaFormateada,
             'espacio'          => $espacio ? [
                 'id'        => $espacio->id,
