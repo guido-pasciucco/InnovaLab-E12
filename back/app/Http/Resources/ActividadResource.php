@@ -13,7 +13,6 @@ class ActividadResource extends JsonResource
             'id'                      => $this->id,
             'nombre'                  => $this->nombre,
             'tipo'                    => $this->tipo,
-            'descripcion'             => $this->descripcion ?? '-',
             'participantes_estimados' => $this->participantes_estimados ?? $this->cantidad_alumnos ?? 0,
             'estado'                  => $this->estado,
             'created_at'              => $this->created_at?->toIso8601String(),
