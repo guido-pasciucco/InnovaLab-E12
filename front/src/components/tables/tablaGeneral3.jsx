@@ -10,7 +10,10 @@ import { toast } from 'react-toastify'
 import { EspacioOffcanvas } from "../Offcanvas/detalleEspacioOC.jsx"
 
 function TablaGeneral3({ items, refresh, handleEditar }) {
-    const [espacioSeleccionado, setEspacioSeleccionado] = useState(null);
+    const [espacioSeleccionadoId, setEspacioSeleccionadoId] = useState(null);
+    const espacioSeleccionado =
+        items.find((item) => (item.id ?? item._id) === espacioSeleccionadoId) ??
+        null;
     const [showModal, setShowModal] = useState(false);
     const [idItem, setIdItem] = useState(null);
     const [showSpinner, setShowSpinner] = useState(false);
@@ -34,7 +37,7 @@ function TablaGeneral3({ items, refresh, handleEditar }) {
 
     return (
         <>
-            <Table responsive hover className="table shadow-sm">
+            <Table responsive hover className="shadow-sm">
                 <thead>
                     <tr>
                         <th>Id</th>
@@ -63,7 +66,7 @@ function TablaGeneral3({ items, refresh, handleEditar }) {
                                     <Button
                                         variant="link"
                                         className="text-decoration-none border-none"
-                                        onClick={() => setEspacioSeleccionado(item)}
+                                        onClick={() => setEspacioSeleccionadoId(item.id ?? item._id)}
                                     >
                                         <BsEye />
                                         <span>Ver</span>
@@ -79,14 +82,14 @@ function TablaGeneral3({ items, refresh, handleEditar }) {
                                         <BsTrash />
                                         Eliminar
                                     </Button>
-                                    <Button
+                                    {/* <Button
                                         variant="link"
                                         className="text-decoration-none"
                                         onClick={() => handleEditar(item)}
                                     >
                                         <BsPen />
                                         Editar
-                                    </Button>
+                                    </Button> */}
                                 </div>
                             </td>
                         </tr>
@@ -96,11 +99,12 @@ function TablaGeneral3({ items, refresh, handleEditar }) {
 
             <EspacioOffcanvas
                 show={Boolean(espacioSeleccionado)}
-                onHide={() => setEspacioSeleccionado(null)}
+                onHide={() => setEspacioSeleccionadoId(null)}
                 onVerHistorial={(espacio) =>
                     console.log("Abrir historial completo de:", espacio?.id)
                 }
                 espacio={espacioSeleccionado}
+                onActualizado={() => refresh?.((prev) => !prev)}
             />
 
             <MyModal

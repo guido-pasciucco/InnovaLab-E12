@@ -8,6 +8,7 @@ const CLASE_POR_ESTADO = {
   en_curso: "badge-tono-exito",
   programada: "badge-tono-programada",
   fuera_de_servicio: "badge-tono-peligro",
+  mantenimiento: "badge-tono-aviso",
   cancelada: "badge-tono-peligro",
   finalizada: "badge-tono-finalizada",
 };
@@ -17,6 +18,7 @@ const TEXTO_POR_ESTADO = {
   confirmada: "Confirmada",
   resuelta: "Resuelta",
   fuera_de_servicio: "Fuera de servicio",
+  mantenimiento: "Mantenimiento",
   cancelada: "Cancelada",
   programada: "Programada",
   en_curso: "En curso",

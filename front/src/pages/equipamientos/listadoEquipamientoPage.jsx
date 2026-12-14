@@ -1,4 +1,3 @@
-
 import Search from '../../components/others/search.jsx'
 import GenericSelect from '../../components/others/select.jsx'
 import {
@@ -43,17 +42,22 @@ import {
 
 import PageHelmet from '../../helmet/PageHelmet.jsx'
 import AlertInfo from '../../components/alerts/AlertInfo.jsx'
+import { DetalleEquipoOffcanvas } from '../../components/Offcanvas/detalleEquipoOC.jsx'
 
 export default function ListadoEquipamientoPage() {
   const [showSpinner, setShowSpinner] = useState(true)
   const [terminoBusqueda, setTerminoBusqueda] = useState('')
   const [terminoBusquedaEstado, setTerminoBusquedaEstado] = useState('')
   const [terminoBusquedaMovilidad, setTerminoBusquedaMovilidad] = useState('')
+  const [equipoSeleccionadoId, setEquipoSeleccionadoId] = useState(null);
+
 
   const [show, setShow] = useState(false)
   const [datosAPI, setDatosAPI] = useState([])
   const [espaciosApi, setEspaciosApi] = useState([])
 
+  const equipoSeleccionado =
+    datosAPI.find((eq) => (eq.id ?? eq._id) === equipoSeleccionadoId) ?? null;
   const { getTokken } = useContext(AuthContext)
 
   const [showModal, setShowModal] = useState(false)
@@ -80,7 +84,7 @@ export default function ListadoEquipamientoPage() {
       terminoBusquedaMovilidad === ''
         ? true
         : item.tipo_movilidad?.toLowerCase().trim() ===
-          terminoBusquedaMovilidad.toLowerCase().trim()
+        terminoBusquedaMovilidad.toLowerCase().trim()
 
     return coincideNombre && coincideEstado && coincideMovilidad
   })
@@ -443,12 +447,20 @@ export default function ListadoEquipamientoPage() {
 
                     <td>
                       <div className="d-flex flex-row gap-1 align-items-center">
-                        <Link
+                        {/* <Link
                           className="text-decoration-none"
                           to={`${sim.id}`}
                         >
                           <BsEye /> Ver
-                        </Link>
+                        </Link> */}
+
+                        <Button
+                          variant="link"
+                          className="text-decoration-none"
+                          onClick={() => setEquipoSeleccionadoId(sim.id)}
+                        >
+                          <BsEye /> Ver
+                        </Button>
 
                         <Button
                           variant="link"
@@ -458,13 +470,13 @@ export default function ListadoEquipamientoPage() {
                           <BsTrash /> Eliminar
                         </Button>
 
-                        <Button
+                        {/* <Button
                           variant="link"
                           className="text-decoration-none"
                           onClick={() => handleEditar(sim)}
                         >
                           <BsPen /> Editar
-                        </Button>
+                        </Button> */}
                       </div>
                     </td>
                   </tr>
@@ -756,6 +768,13 @@ export default function ListadoEquipamientoPage() {
           </Form>
         </Modal.Body>
       </Modal>
+      <DetalleEquipoOffcanvas
+        show={Boolean(equipoSeleccionado)}
+        onHide={() => setEquipoSeleccionadoId(null)}
+        equipo={equipoSeleccionado}
+        espaciosApi={espaciosApi}
+        onActualizado={getData}
+      />
     </>
   )
 }
