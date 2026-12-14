@@ -542,6 +542,7 @@ export default function ListadoEquipamientoPage() {
                 name="nombre"
                 value={formData.nombre}
                 onChange={handleChange}
+                placeholder="simulador de grua"
                 required
               />
             </Form.Group>
@@ -553,6 +554,7 @@ export default function ListadoEquipamientoPage() {
                 name="categoria"
                 value={formData.categoria}
                 onChange={handleChange}
+                placeholder="maquinaria pesada"
                 required
               />
             </Form.Group>
@@ -564,6 +566,7 @@ export default function ListadoEquipamientoPage() {
                 name="tipo_movilidad"
                 value={formData.tipo_movilidad}
                 onChange={handleChange}
+                placeholder="fijo / trasladable"
                 required
               />
             </Form.Group>
@@ -575,6 +578,8 @@ export default function ListadoEquipamientoPage() {
                 name="numero_identificacion"
                 value={formData.numero_identificacion ?? ''}
                 onChange={handleChange}
+                placeholder="EV-DTT-255"
+                required
               />
             </Form.Group>
 
@@ -588,6 +593,8 @@ export default function ListadoEquipamientoPage() {
               >
                 <option value="">Seleccione...</option>
                 <option value="disponible">Disponible</option>
+                <option value="mantenimiento">Mantenimiento</option>
+                <option value="fuera_de_servicio">Fuera de servicio</option>
               </Form.Select>
             </Form.Group>
 

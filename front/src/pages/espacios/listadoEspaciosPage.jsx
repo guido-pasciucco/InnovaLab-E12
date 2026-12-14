@@ -337,6 +337,7 @@ export default function ListadoEspaciosPage() {
                 <option value="">Seleccione...</option>
                 <option value="disponible">Disponible</option>
                 <option value="mantenimiento">Mantenimiento</option>
+                <option value="fuera_de_servicio">Fuera de servicio</option>
               </Form.Select>
             </Form.Group>
 
