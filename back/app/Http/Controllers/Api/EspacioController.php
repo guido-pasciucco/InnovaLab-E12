@@ -55,14 +55,17 @@ class EspacioController extends Controller
             ->setStatusCode(201);
     }
 
-    public function show(Espacio $espacio): JsonResponse
+    public function show($id): JsonResponse
     {
+        $espacio = $id instanceof Espacio ? $id : Espacio::findOrFail($id);
         $espacio->load(['equipamientosHabituales', 'historial']);
         return response()->json(new EspacioResource($espacio));
     }
 
-    public function update(EspacioRequest $request, Espacio $espacio): JsonResponse
+    public function update(EspacioRequest $request, $id): JsonResponse
     {
+        $espacio = $id instanceof Espacio ? $id : Espacio::findOrFail($id);
+
         $estadoAnterior = $espacio->estado;
         $espacio->update($request->validated());
         $nuevoEstado = $espacio->estado;
@@ -75,15 +78,20 @@ class EspacioController extends Controller
                 'motivo'       => $request->input('motivo', 'Cambio de estado desde API'),
             ]);
 
-            if ($nuevoEstado === 'disponible') {
-                Alerta::where('referencia_tipo', 'espacio')
-                    ->where('referencia_id', $espacio->id)
-                    ->whereIn('estado', ['activa', 'pendiente'])
-                    ->update([
-                        'estado'           => 'resuelta',
-                        'fecha_resolucion' => now(),
-                        'updated_at'       => now(),
-                    ]);
+            if ($nuevoEstado === 'disponible' || $nuevoEstado === 'operativo') {
+                Alerta::where(function($q) use ($espacio) {
+                    $q->where('espacio_id', $espacio->id)
+                      ->orWhere(function($q2) use ($espacio) {
+                          $q2->where('referencia_tipo', 'espacio')
+                             ->where('referencia_id', $espacio->id);
+                      });
+                })
+                ->whereIn('estado', ['activa', 'pendiente'])
+                ->update([
+                    'estado'           => 'resuelta',
+                    'fecha_resolucion' => now(),
+                    'updated_at'       => now(),
+                ]);
             }
 
             if (in_array($nuevoEstado, ['mantenimiento', 'fuera_de_servicio'])) {
@@ -91,6 +99,7 @@ class EspacioController extends Controller
                     'tipo'            => 'incidencia',
                     'referencia_tipo' => 'espacio',
                     'referencia_id'   => $espacio->id,
+                    'espacio_id'      => $espacio->id,
                     'mensaje'         => "El espacio '{$espacio->nombre}' cambió su estado a '{$nuevoEstado}'.",
                     'estado'          => 'activa',
                     'fecha'           => now(),
@@ -101,8 +110,9 @@ class EspacioController extends Controller
         return response()->json(new EspacioResource($espacio));
     }
 
-    public function destroy(Espacio $espacio): JsonResponse
+    public function destroy($id): JsonResponse
     {
+        $espacio = $id instanceof Espacio ? $id : Espacio::findOrFail($id);
         $espacio->delete();
 
         return response()->json([
