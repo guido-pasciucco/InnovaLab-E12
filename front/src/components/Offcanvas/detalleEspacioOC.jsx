@@ -36,12 +36,12 @@ function mapearEspacio(espacio) {
       { label: "Próxima reserva", valor: espacio.proximaReserva ?? "—" },
       { label: "Responsable", valor: espacio.responsable ?? "—" },
     ],
-    actividadReciente: Array.isArray(espacio.actividadReciente)
-      ? espacio.actividadReciente
-      : [],
-    analisisNova:
-      espacio.analisisNova ??
-      "No detecté bloqueos críticos. El recurso puede continuar con su programación actual.",
+    // actividadReciente: Array.isArray(espacio.actividadReciente)
+    //   ? espacio.actividadReciente
+    //   : [],
+    // analisisNova:
+    //   espacio.analisisNova ??
+    //   "No detecté bloqueos críticos. El recurso puede continuar con su programación actual.",
   };
 }
 
@@ -122,7 +122,7 @@ export function EspacioOffcanvas({
               </section>
 
               {/* Bloque 2: Actividad reciente */}
-              <section>
+              {/* <section>
                 <div className="d-flex justify-content-between align-items-center mb-3">
                   <div>
                     <h3 className="fs-6 fw-semibold mb-0">Actividad reciente</h3>
@@ -146,9 +146,9 @@ export function EspacioOffcanvas({
                     </ListGroup.Item>
                   ))}
                 </ListGroup>
-              </section>
+              </section> */}
 
-              {/* Bloque 3: Análisis de NOVA */}
+              {/* Bloque 3: Análisis de NOVA
               <section className="mt-auto">
                 <Card className="d-flex flex-row border-info-subtle bg-info-subtle">
                   <img
@@ -167,7 +167,7 @@ export function EspacioOffcanvas({
                     <p className="small text-body mb-0">{data.analisisNova}</p>
                   </Card.Body>
                 </Card>
-              </section>
+              </section> */}
 
               {/* Barra inferior: los 3 botones */}
               <div className="mt-auto pt-3 pb-5 pe-5 d-flex justify-content-end align-items-center gap-2 flex-wrap">
