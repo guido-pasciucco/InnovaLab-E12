@@ -79,19 +79,14 @@ class EspacioController extends Controller
             ]);
 
             if ($nuevoEstado === 'disponible' || $nuevoEstado === 'operativo') {
-                Alerta::where(function($q) use ($espacio) {
-                    $q->where('espacio_id', $espacio->id)
-                      ->orWhere(function($q2) use ($espacio) {
-                          $q2->where('referencia_tipo', 'espacio')
-                             ->where('referencia_id', $espacio->id);
-                      });
-                })
-                ->whereIn('estado', ['activa', 'pendiente'])
-                ->update([
-                    'estado'           => 'resuelta',
-                    'fecha_resolucion' => now(),
-                    'updated_at'       => now(),
-                ]);
+                Alerta::where('referencia_tipo', 'espacio')
+                    ->where('referencia_id', $espacio->id)
+                    ->whereIn('estado', ['activa', 'pendiente'])
+                    ->update([
+                        'estado'           => 'resuelta',
+                        'fecha_resolucion' => now(),
+                        'updated_at'       => now(),
+                    ]);
             }
 
             if (in_array($nuevoEstado, ['mantenimiento', 'fuera_de_servicio'])) {
@@ -99,7 +94,6 @@ class EspacioController extends Controller
                     'tipo'            => 'incidencia',
                     'referencia_tipo' => 'espacio',
                     'referencia_id'   => $espacio->id,
-                    'espacio_id'      => $espacio->id,
                     'mensaje'         => "El espacio '{$espacio->nombre}' cambió su estado a '{$nuevoEstado}'.",
                     'estado'          => 'activa',
                     'fecha'           => now(),
