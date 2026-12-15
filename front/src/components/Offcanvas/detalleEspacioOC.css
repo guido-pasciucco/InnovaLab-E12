@@ -1,0 +1,42 @@
+.espacio-offcanvas {
+  --color-azul-oscuro: #0d2b45; /* reemplazá por el azul exacto de tu paleta */
+  --bs-offcanvas-width: 100vw;
+}
+
+@media (min-width: 768px) {
+  .espacio-offcanvas {
+    --bs-offcanvas-width: 48vw;
+    max-width: 720px;
+  }
+}
+
+.espacio-offcanvas .meta-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6c757d;
+}
+
+.espacio-offcanvas .meta-value {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--color-azul-oscuro);
+}
+
+/* Header completo en azul oscuro */
+.espacio-offcanvas .offcanvas-header {
+  background-color: var(--color-azul-oscuro);
+  color: #ffffff;
+  border-bottom-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+.espacio-offcanvas .offcanvas-header .meta-label,
+.espacio-offcanvas .offcanvas-header .text-muted {
+  color: rgba(255, 255, 255, 0.78) !important;
+}
+
+/* Hace visible el botón "X" de cerrar sobre fondo oscuro */
+.espacio-offcanvas .offcanvas-header .btn-close {
+  filter: invert(1) grayscale(100%) brightness(200%);
+}
