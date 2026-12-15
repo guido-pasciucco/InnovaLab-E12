@@ -25,6 +25,7 @@
   justify-content: center;
   align-items: center;
   padding: 30px;
+  background-color: #1d3343;
 }
 
 .loginCard {
@@ -103,3 +104,7 @@
     padding: 20px 15px;
   }
 }
+
+
+
+
