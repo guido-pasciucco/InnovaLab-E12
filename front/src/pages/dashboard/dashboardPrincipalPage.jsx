@@ -318,7 +318,7 @@ export default function DashboardPrincipalPage() {
                       >
                         {dataApi.ocupacion_por_espacio.map((espacio, index) => (
                           <Cell
-                            key={espacio.id}
+                            key={espacio.id ?? espacio.nombre ?? `cell-${index}`}
                             fill={
                               [
                                 '#1D3343',

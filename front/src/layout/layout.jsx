@@ -17,31 +17,47 @@ export default function Layout() {
   const { getTokken } = useContext(AuthContext)
 
   useEffect(() => {
+    const tokkenActual = getTokken();
+
+    if (!tokkenActual || tokkenActual === "null" || tokkenActual === "undefined") {
+      setCantidadAlertas(0);
+      return;
+    }
+
+    let cancelado = false;
+
     const getCantidadAlertas = async () => {
       try {
-        const alertas = await getAlertas(getTokken())
+        const alertas = await getAlertas(tokkenActual);
+        if (cancelado) return;
 
-        // Si el servicio devuelve directamente un array
         const listaAlertas = Array.isArray(alertas)
           ? alertas
           : Array.isArray(alertas?.data)
             ? alertas.data
             : Array.isArray(alertas?.alertas)
               ? alertas.alertas
-              : []
+              : [];
 
         const alertasActivas = listaAlertas.filter(
-          (alerta) => alerta.estado?.toLowerCase() === 'activa',
-        )
-        setCantidadAlertas(alertasActivas.length)
-        console.log(listaAlertas)
+          (alerta) => alerta.estado?.toLowerCase() === "activa"
+        );
+        setCantidadAlertas(alertasActivas.length);
       } catch (error) {
-        console.error('Error al obtener alertas:', error)
+        if (cancelado || error.response?.status === 401) {
+          setCantidadAlertas(0);
+          return;
+        }
+        console.error("Error al obtener alertas:", error);
       }
-    }
+    };
 
-    getCantidadAlertas()
-  }, [])
+    getCantidadAlertas();
+
+    return () => {
+      cancelado = true;
+    };
+  }, [getTokken]);
 
   return (
     <div>

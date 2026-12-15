@@ -1,4 +1,3 @@
-
 import {
   Table,
   Button,
@@ -41,13 +40,13 @@ function TablaGeneral({
   // Filtrar registros
   const datosFiltrados = esTablaAlertas
     ? datos.filter((dato) => {
-        const estado = obtenerEstado(dato)
+      const estado = obtenerEstado(dato)
 
-        if (filtroEstado === 'activas') return estado === 'activa'
-        if (filtroEstado === 'resueltas') return estado === 'resuelta'
+      if (filtroEstado === 'activas') return estado === 'activa'
+      if (filtroEstado === 'resueltas') return estado === 'resuelta'
 
-        return true
-      })
+      return true
+    })
     : datos
 
   // Paginación
@@ -178,33 +177,60 @@ function TablaGeneral({
     </div>
   )
 
-  // Anchos de columnas
   const anchosColumnas = {
     id: '4%',
-    mensaje: '17%',
+    nombre: '12%',
+    mensaje: '15%',
     tipo: '7%',
     tipo_formateado: '9%',
-    estado: '6%',
-    estado_formateado: '8%',
+    estado: '8%',
+    estado_formateado: '10%',
+    participantes_estimados: '7%',
     recurso_nombre: '10%',
-    recurso_tipo: '6%',
-    fecha: '7%',
-    fecha_formateada: '8%',
+    recurso_tipo: '8%',
+    fecha: '9%',
+    fecha_formateada: '10%',
     espacio: '10%',
     equipamiento: '10%',
-    created_at: '8%',
-    updated_at: '8%',
+    created_at: '11%',
+    updated_at: '11%',
   }
 
-  // Estilos de celdas
+  // Estilos de celdas de datos (cuerpo)
   const estiloCelda = (columna) => ({
     width: anchosColumnas[columna] || 'auto',
+    minWidth:
+      columna === 'participantes_estimados'
+        ? '70px'
+        : columnasFecha.includes(columna)
+          ? '120px'
+          : '70px',
+    maxWidth: columna === 'participantes_estimados' ? '90px' : undefined,
     whiteSpace: 'normal',
-    overflowWrap: 'anywhere',
+    overflowWrap: 'break-word',
     wordBreak: 'normal',
     verticalAlign: 'middle',
     textAlign: 'center',
     padding: '10px 6px',
+  })
+
+  // Estilos de encabezados (una sola línea sin invadir columnas vecinas)
+  const estiloEncabezado = (columna) => ({
+    width: anchosColumnas[columna] || 'auto',
+    minWidth:
+      columna === 'participantes_estimados'
+        ? '175px'
+        : columnasFecha.includes(columna)
+          ? '125px'
+          : '85px',
+    whiteSpace: 'nowrap',
+    overflowWrap: 'normal',
+    wordBreak: 'normal',
+    verticalAlign: 'middle',
+    textAlign: 'center',
+    padding: '10px 8px',
+    fontWeight: 600,
+    backgroundColor: '#f8f9fa',
   })
 
   // Cargando
@@ -268,7 +294,7 @@ function TablaGeneral({
                 className="table shadow-sm mb-0"
                 style={{
                   width: '100%',
-                  tableLayout: 'fixed',
+                  tableLayout: 'auto',
                   fontSize: '13px',
                 }}
               >
@@ -277,11 +303,7 @@ function TablaGeneral({
                     {columnas.map((columna) => (
                       <th
                         key={columna}
-                        style={{
-                          ...estiloCelda(columna),
-                          fontWeight: 600,
-                          backgroundColor: '#f8f9fa',
-                        }}
+                        style={estiloEncabezado(columna)}
                       >
                         {columna === 'created_at'
                           ? 'creado_el'
@@ -295,8 +317,12 @@ function TablaGeneral({
                       <th
                         className="text-center"
                         style={{
-                          width: '110px',
-                          minWidth: '110px',
+                          width: '1%',
+                          minWidth: '88px',
+                          whiteSpace: 'nowrap',
+                          verticalAlign: 'middle',
+                          padding: '10px 6px',
+                          fontWeight: 600,
                           backgroundColor: '#f8f9fa',
                         }}
                       >
@@ -322,9 +348,10 @@ function TablaGeneral({
                         <td
                           className="text-center"
                           style={{
-                            width: '110px',
-                            minWidth: '110px',
+                            width: '1%',
+                            minWidth: '88px',
                             verticalAlign: 'middle',
+                            padding: '10px 4px',
                           }}
                         >
                           {renderizarAcciones(dato)}
