@@ -1,6 +1,7 @@
 import { Button } from 'react-bootstrap'
 import { BsArrowLeft } from 'react-icons/bs'
 import { Link } from 'react-router-dom'
+import './ButtonVolver.css'
 
 export default function ButtonVolver({ link_volver }) {
   return (
@@ -8,10 +9,10 @@ export default function ButtonVolver({ link_volver }) {
       <Button
         as={Link}
         to={link_volver}
-        className="rounded-circle"
-        variant="secondary"
+        className="btn-volver"
+        variant="none"
       >
-        <BsArrowLeft />
+        <BsArrowLeft className="icono-volver" />
         Volver
       </Button>
     </div>

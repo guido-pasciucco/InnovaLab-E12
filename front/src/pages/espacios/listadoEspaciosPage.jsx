@@ -1,7 +1,7 @@
-import GenericTable from '../../components/tables/TablaGeneral2.jsx'
+//import GenericTable from '../../components/tables/TablaGeneral2.jsx'
+import GenericTable from '../../components/tables/tablaGeneral3.jsx'
 import Search from '../../components/others/search.jsx'
 import GenericSelect from '../../components/others/select.jsx'
-// import { listaItems } from "../services/items.js";
 import { useState } from 'react'
 import { useContext, useEffect } from 'react'
 import { AuthContext } from '../../context/AuthContext.jsx'
@@ -73,7 +73,7 @@ export default function ListadoEspaciosPage() {
     getData()
   }, [actualizar])
 
-  // post eequipamiento
+  // post espacios
   const [show, setShow] = useState(false)
   const [formData, setFormData] = useState({
     nombre: '',
@@ -84,8 +84,21 @@ export default function ListadoEspaciosPage() {
     ubicacion: '',
   })
 
+  const estadoInicialForm = {
+    id: "",
+    nombre: "",
+    descripcion: "",
+    tipo: "",
+    capacidad: "",
+    estado: "",
+    ubicacion: "",
+  };
+
   const handleClose = () => setShow(false)
-  const handleShow = () => setShow(true)
+  const handleShow = () => {
+    setFormData(estadoInicialForm);
+    setShow(true);
+  };
 
   const handleChange = (e) => {
     setFormData({
@@ -95,23 +108,26 @@ export default function ListadoEspaciosPage() {
   }
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
-    console.log('Datos enviados:', formData)
-    // acá podrías hacer un fetch/axios POST a tu
-    try {
-      await postEspaciosApi(formData, getTokken())
-      console.log('Datos cargados correctamente')
-      toast.success('Datos guardados con exito')
-      setShowSpinner(true)
-      getData()
-    } catch (err) {
-      console.log('Error:')
-      console.log(err.response?.data)
-      toast.error('Error al guardar los datos.')
-    }
+    e.preventDefault();
+    const { id, ...resto } = formData;
+    const payload = {
+      ...resto,
+      capacidad: formData.capacidad === "" ? null : Number(formData.capacidad),
+    };
 
-    handleClose()
-  }
+    try {
+      await postEspaciosApi(payload, getTokken());
+      toast.success("Datos guardados con exito");
+      setShowSpinner(true);
+      getData();
+      handleClose();
+    } catch (err) {
+      console.error("Error:", err.response?.data || err);
+      toast.error(err.response?.data?.message || "Error al guardar los datos.");
+    } finally {
+      setShowSpinner(false);
+    }
+  };
 
   const handleSubmitEdit = async (e) => {
     e.preventDefault()
@@ -246,6 +262,8 @@ export default function ListadoEspaciosPage() {
         )}
       </div>
 
+
+      {/* **   *******************************      MOMENTANEAMENTE SIN EFECTO    **************************************************** ***/}
       {/* modal del post */}
       <Modal show={show} onHide={handleClose}>
         <Modal.Header closeButton>
@@ -319,6 +337,7 @@ export default function ListadoEspaciosPage() {
                 <option value="">Seleccione...</option>
                 <option value="disponible">Disponible</option>
                 <option value="mantenimiento">Mantenimiento</option>
+                <option value="fuera_de_servicio">Fuera de servicio</option>
               </Form.Select>
             </Form.Group>
 
@@ -435,6 +454,7 @@ export default function ListadoEspaciosPage() {
           </Form>
         </Modal.Body>
       </Modal>
+      {/***   *******************************      MOMENTANEAMENTE SIN EFECTO    **************************************************** ***/}
     </>
   )
 }

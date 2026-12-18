@@ -55,14 +55,17 @@ class EspacioController extends Controller
             ->setStatusCode(201);
     }
 
-    public function show(Espacio $espacio): JsonResponse
+    public function show($id): JsonResponse
     {
+        $espacio = $id instanceof Espacio ? $id : Espacio::findOrFail($id);
         $espacio->load(['equipamientosHabituales', 'historial']);
         return response()->json(new EspacioResource($espacio));
     }
 
-    public function update(EspacioRequest $request, Espacio $espacio): JsonResponse
+    public function update(EspacioRequest $request, $id): JsonResponse
     {
+        $espacio = $id instanceof Espacio ? $id : Espacio::findOrFail($id);
+
         $estadoAnterior = $espacio->estado;
         $espacio->update($request->validated());
         $nuevoEstado = $espacio->estado;
@@ -75,7 +78,7 @@ class EspacioController extends Controller
                 'motivo'       => $request->input('motivo', 'Cambio de estado desde API'),
             ]);
 
-            if ($nuevoEstado === 'disponible') {
+            if ($nuevoEstado === 'disponible' || $nuevoEstado === 'operativo') {
                 Alerta::where('referencia_tipo', 'espacio')
                     ->where('referencia_id', $espacio->id)
                     ->whereIn('estado', ['activa', 'pendiente'])
@@ -101,8 +104,9 @@ class EspacioController extends Controller
         return response()->json(new EspacioResource($espacio));
     }
 
-    public function destroy(Espacio $espacio): JsonResponse
+    public function destroy($id): JsonResponse
     {
+        $espacio = $id instanceof Espacio ? $id : Espacio::findOrFail($id);
         $espacio->delete();
 
         return response()->json([

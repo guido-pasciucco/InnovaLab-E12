@@ -1,11 +1,13 @@
 import 'bootstrap/dist/css/bootstrap.min.css';
 import styles from './reservationForm.module.css';
-import GenericSelect from '../others/select';
+import GenericSelect from '../others/select.jsx';
 import { Link } from 'react-router-dom';
 import { Spinner } from "react-bootstrap";
 import { useContext, useEffect, useState } from "react";
 import { AuthContext } from "../../context/AuthContext.jsx";
 import { getEspaciosApi, getActividades, getReservas } from "../../services/apiRoutes.js";
+import { InfoCircle } from "react-bootstrap-icons";
+import "./disponibilidadVacia.css";
 
 function ReservationForm({ onSubmitForm, formData, handleChange }) {
     const [actividades, setActividades] = useState([]);
@@ -216,7 +218,15 @@ function ReservationForm({ onSubmitForm, formData, handleChange }) {
                         })()}
                     </div>
                 ) : (
-                    <p className="text-muted">Selecciona una fecha para ver la disponibilidad.</p>
+                    <div className="disponibilidad-empty-box text-center py-4 px-3 my-2">
+                        <div className="d-inline-flex align-items-center justify-content-center gap-2 fw-semibold mb-1">
+                            <InfoCircle size={16} className="text-secondary flex-shrink-0" />
+                            <span>Disponibilidad de recursos</span>
+                        </div>
+                        <p className="text-muted small mb-0">
+                            La disponibilidad se mostrará aquí una vez que hayas seleccionado una actividad y una fecha.
+                        </p>
+                    </div>
                 )}
             </div>
         </div>

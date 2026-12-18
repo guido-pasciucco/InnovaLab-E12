@@ -32,7 +32,8 @@ export default function AlertasPage() {
       const res = await getAlertas(getTokken())
       const lista = Array.isArray(res.data) ? res.data : (res.data?.data || []);
       setData(lista)
-      console.log('Data alertas: ' + res.data)
+      console.log('Data alertas: ' + JSON.stringify(res.data))
+      
     } catch (error) {
       console.error('Error al cargar las alertas:', error)
       setData([])

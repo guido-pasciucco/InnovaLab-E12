@@ -19,7 +19,7 @@ export const AuthProvider = ({ children }) => {
   // Al iniciar, leemos el rol guardado
 
   const getRol = () => {
-    return authData.user?.rol_id; 
+    return authData.user?.rol_id;
   };
 
   const getTypeAndToken = () => {
@@ -29,9 +29,15 @@ export const AuthProvider = ({ children }) => {
     };
   }
 
-  const getTokken= () =>{
-    return `${authData.token_type} ${authData.access_token}`
-  }
+  // const getTokken= () =>{
+  //   return `${authData.token_type} ${authData.access_token}`
+  // }
+
+  const getTokken = () => {
+    if (!authData.access_token) return null;
+    const tipo = authData.token_type || "Bearer";
+    return `${tipo} ${authData.access_token}`;
+  };
 
   const limpiarUsuario = () => {
     const usuarioLimpio = {

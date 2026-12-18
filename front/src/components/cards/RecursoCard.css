@@ -1,0 +1,160 @@
+
+/* TARJETA */
+.recurso-card {
+  border: 1px solid #e5e9ec;
+  border-radius: 12px;
+  background-color: #fff;
+  box-shadow: 0 3px 10px rgba(29, 51, 67, 0.08);
+  transition: all 0.25s ease;
+}
+
+.recurso-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 24px rgba(29, 51, 67, 0.18);
+}
+
+/* ENCABEZADO */
+.recurso-header {
+  background-color: #1D3343;
+  padding: 16px;
+  margin: -16px -16px 16px;
+  border-radius: 10px 10px 0 0;
+  border-bottom: 3px solid #ffc107;
+}
+
+.recurso-categoria {
+  color: #c5d0d7;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.recurso-titulo {
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 0;
+}
+
+/* SUBTÍTULOS */
+.recurso-subtitulo {
+  color: #1D3343;
+  font-weight: 700;
+  font-size: 0.95rem;
+  border-left: 3px solid #ffc107;
+  padding-left: 9px;
+}
+
+/* CARACTERÍSTICAS INDIVIDUALES */
+.recurso-caracteristica {
+  display: block;
+  width: 100%;
+  padding-bottom: 5px;
+  cursor: default;
+}
+
+/* VALORES */
+.recurso-label {
+  color: #7b8790;
+  font-size: 0.8rem;
+}
+
+.recurso-valor {
+  color: #1D3343;
+  font-weight: 600;
+  margin-bottom: 0;
+  font-size: 0.9rem;
+}
+
+.recurso-fecha {
+  color: #1D3343;
+  font-size: 0.8rem;
+  font-weight: 500;
+  margin-bottom: 0;
+}
+
+/* ACENTO AMARILLO */
+.recurso-acento {
+  display: block;
+  width: 25px;
+  height: 3px;
+  background-color: #ffc107;
+  border-radius: 5px;
+  margin-top: 5px;
+  transition: width 0.3s ease;
+}
+
+/* HOVER INDIVIDUAL */
+.recurso-caracteristica:hover .recurso-acento {
+  width: 65px;
+}
+
+/* ACENTO DEL TÍTULO */
+.recurso-titulo .recurso-acento {
+  width: 45px;
+  margin-top: 8px;
+}
+
+.recurso-titulo:hover .recurso-acento {
+  width: 75px;
+}
+
+/* SEPARADORES */
+.recurso-divider {
+  border: 0;
+  border-top: 1px solid #dce2e6;
+  opacity: 0.8;
+  margin: 1rem 0;
+}
+
+.recurso-divider-principal {
+  border-top: 2px solid #1D3343;
+  opacity: 1;
+}
+
+
+
+/* SUBTÍTULOS: quitar línea lateral */
+.recurso-subtitulo {
+  color: #1D3343;
+  font-weight: 700;
+  font-size: 0.95rem;
+  border-left: none;
+  padding-left: 0;
+  text-align: center;
+}
+
+/* CARACTERÍSTICAS */
+.recurso-caracteristica {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding-bottom: 5px;
+  text-align: center;
+  cursor: default;
+}
+
+/* ACENTO AMARILLO DEBAJO DEL ELEMENTO */
+.recurso-acento {
+  display: block;
+  width: 25px;
+  height: 3px;
+  background-color: #ffc107;
+  border-radius: 5px;
+  margin: 7px auto 0;
+  transition: width 0.3s ease;
+}
+
+.recurso-caracteristica:hover .recurso-acento {
+  width: 55px;
+}
+
+/* ACENTO DEL TÍTULO */
+.recurso-titulo .recurso-acento {
+  width: 45px;
+  margin: 8px 0 0;
+}
+
+.recurso-titulo:hover .recurso-acento {
+  width: 75px;
+}

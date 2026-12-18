@@ -1,0 +1,36 @@
+.btn-volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 1px solid #1D3343;
+  border-radius: 25px;
+  background-color: #1D3343;
+  color: white;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+/* Hover */
+.btn-volver:hover {
+  background-color: #ffc107;
+  border-color: #ffc107;
+  color: #1D3343;
+  transform: translateX(-4px);
+  box-shadow: 0 4px 10px rgba(29, 51, 67, 0.2);
+}
+
+/* Icono */
+.icono-volver {
+  font-size: 1.1rem;
+  transition: transform 0.3s ease;
+}
+
+.btn-volver:hover .icono-volver {
+  transform: translateX(-3px);
+}
+
+/* Foco */
+.btn-volver:focus {
+  box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.3);
+}

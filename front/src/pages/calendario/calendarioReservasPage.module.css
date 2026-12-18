@@ -1,0 +1,14 @@
+.actualWeek {
+    color: #FFCD02;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.actualDate {
+    font-size: 26px;
+    font-weight: bold;
+}
+
+.actualDateData {
+    font-size: 16px;
+}
